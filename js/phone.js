@@ -1,4 +1,4 @@
-// 통화 · 문자. 옛 아티팩트의 화면을 그대로 두고, 데이터는 wolfheim 저장소 studio/daybook/판/phone.json에서(판은 주소의 ?p=) Edge Function으로 읽는다.
+// 통화 · 문자. 문자는 아이폰 메시지, 전화는 아이폰 전화 앱(최근 기록 · 통화 정보), 녹음은 메모 앱 모양. 데이터는 wolfheim 저장소 studio/daybook/판/phone.json에서(판은 주소의 ?p=) Edge Function으로 읽는다.
 (async () => {
 await DB.requireLogin();
 DB.nav();
@@ -53,45 +53,92 @@ function renderChat() {
  toEnd();
 }
 
-/* 최근 통화 */
-const NUM = 'xxxx-xxx-xxxxx';
+/* 최근 기록 (아이폰 전화 앱) */
+const nmOf = () => P.name || '도련님';
+const isNum = n => /^[\dx+(]/i.test(String(n || '').trim());
+const PERSON = '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.5" fill="currentColor"/><path d="M3.5 22c1-4.6 4.4-7 8.5-7s7.5 2.4 8.5 7z" fill="currentColor"/></svg>';
+const avHtml = n => isNum(n) ? PERSON : esc([...String(n || '')][0] || '');
+const IC = {
+ info:'<svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="11" cy="6.6" r="1.2" fill="currentColor"/><path d="M11 9.6v6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+ out:'<svg viewBox="0 0 12 12"><path d="M3 1.2 4.6 3c.3.4.3.9 0 1.2l-.7.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.7c.3-.3.8-.3 1.2 0L10.8 9c.4.4.4 1 0 1.4l-.7.7C7.3 12 0 4.7.9 1.9l.7-.7c.4-.4 1-.4 1.4 0Z" fill="currentColor"/><path d="M7 5 11 1M8 1h3v3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>',
+ chev:'<svg viewBox="0 0 8 14"><path d="m1 1 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ mail:'<svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="12" rx="2.5" fill="currentColor"/><path d="m3 5.5 7 5.5 7-5.5" fill="none" stroke="var(--cell)" stroke-width="1.5"/></svg>',
+ play:'<svg viewBox="0 0 14 14"><path d="M2 1v12l11-6z" fill="currentColor"/></svg>'
+};
+let filt = 'all';
+const calls = () => P.days.flatMap(g => (g.c || []).map(c => ({ c, d: g.d })));
+const findCall = id => calls().find(x => String(x.c.id) === String(id));
+const recOf = c => c.rec != null && P.rec[c.rec] ? c.rec : null;
+const label = c => `${c.n}${c.cnt ? ` (${c.cnt})` : ''}`;
 function renderLog() {
- $('#sxlog').innerHTML = P.days.map(g => `<div class="sx-day">${esc(g.d)}</div><div class="sx-card">${(g.c || []).map(c => {
-  const k = SV[c.k] ? c.k : 'inn';
-  const ic = `<span class="sx-ic${c.red?' red':''}">${SV[k]}</span>`;
-  const rec = c.rec && P.rec[c.rec] ? c.rec : null;
-  if (c.id === P.open) return `<div class="sx-open"><h3>${esc(c.n)}${c.cnt?` (${esc(c.cnt)})`:''}</h3><div class="sx-meta"><div><p>${SV[k]}${esc(c.info)}</p><p>${esc(c.tm)}</p></div>${rec?`<span class="mic">${SV.mic}</span>`:''}</div>${rec?`<a class="sx-pill" href="#rec-${esc(rec)}"><span>${esc(P.rec[rec].title)}</span><span>&rarr;</span></a>`:''}<div class="sx-acts"><span>${SV.call}</span><span>${SV.msg}</span><span>${SV.vid}</span><span>${SV.list}</span></div></div>${c.num?'<div class="sx-btns"><span>연락처에 추가</span><span>태그 추가</span></div>':''}`;
-  return `<button class="sx-row" data-id="${esc(c.id)}">${ic}<span class="sx-nm${c.red?' red':''}">${esc(c.n)}${c.cnt?` (${esc(c.cnt)})`:''}</span><span class="sx-r">${esc(c.tm)}${rec?SV.mic:''}</span></button>`;
- }).join('')}</div>`).join('');
+ $('#sxlog').innerHTML = P.days.map(g => {
+  const rows = (g.c || []).filter(c => filt === 'all' || c.red).map(c => {
+   const rec = recOf(c);
+   return `<a class="rc-row" href="#call-${encodeURIComponent(c.id)}"><span class="ic">${c.k === 'out' ? IC.out : ''}</span><span class="tx"><span class="nm${c.red ? ' red' : ''}">${esc(label(c))}</span><small>${esc(c.info || '')}</small></span><span class="tm">${esc(c.tm)}${rec != null ? SV.mic : ''}</span><span class="i" aria-label="통화 정보">${IC.info}</span></a>`;
+  }).join('');
+  return rows ? `<div class="rc-day">${esc(g.d)}</div>${rows}` : '';
+ }).join('') || '<p class="empty-note">통화 기록이 없어요.</p>';
  $('#sxnote').textContent = P.note || NOTE;
 }
-$('#sxlog').addEventListener('click', e => {
- const b = e.target.closest('.sx-row'); if (!b) return;
- P.open = b.dataset.id; renderLog();
-});
+document.querySelectorAll('.segc button').forEach(b => b.addEventListener('click', () => {
+ filt = b.dataset.f;
+ document.querySelectorAll('.segc button').forEach(x => x.classList.toggle('on', x === b));
+ renderLog();
+}));
 
-/* 통화 녹음 */
+/* 통화 정보 */
+function renderDetail(x) {
+ const { c, d } = x, rec = recOf(c);
+ const who = c.n || nmOf();
+ $('#cdbody').innerHTML = `<div class="cd-head"><div class="av">${avHtml(who)}</div><h2>${esc(who)}</h2></div>
+<div class="cd-acts"><span>${SV.msg}메시지</span><span>${SV.call}전화</span><span>${SV.vid}영상</span><span>${IC.mail}메일</span></div>
+<div class="card"><div class="cd-log"><b>${esc(d)}</b><p><span>${esc(c.tm)}</span><span>${esc(c.info || '')}${c.cnt ? ` · ${esc(c.cnt)}회` : ''}</span></p></div>${rec != null ? `<a href="#rec-${encodeURIComponent(rec)}">통화 녹음<span style="display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px">${esc(P.rec[rec].len || '')}${IC.chev}</span></a>` : ''}</div>
+${c.num ? '<div class="card"><span class="t">새로운 연락처 등록</span><span class="t">기존 연락처에 추가</span></div>' : ''}
+<div class="card"><span class="t">이 발신자 차단</span></div>`;
+ $('#cdbody').scrollTop = 0;
+}
+
+/* 통화 녹음 (아이폰 메모 앱) */
+function wave(seed) {
+ let h = 0; for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+ let out = '';
+ for (let i = 0; i < 48; i++) { h = (h * 1103515245 + 12345) >>> 0; const v = 3 + (h >>> 16) % 22; out += `<rect x="${i * 5}" y="${14 - v / 2}" width="2.6" height="${v}" rx="1.3"/>`; }
+ return `<svg class="wv" viewBox="0 0 240 28" preserveAspectRatio="none" fill="currentColor">${out}</svg>`;
+}
 function renderRec(k) {
- const r = P.rec[k]; let prev = null;
- $('#rcbody').innerHTML = `<div class="rc-sum" id="rcsum"><button type="button">${SV.spark}요약</button><h4>${esc(r.title)}</h4><small>AI로 생성된 콘텐츠입니다</small><ul>${(r.sum || []).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` +
-  (r.t || []).map(([w,t]) => { w = w === 'me' ? 'me' : 'them'; const g = prev && prev !== w ? ' gap' : ''; prev = w; return `<div class="ln ${w}${g}"><span>${esc(t)}</span></div>`; }).join('');
- $('#rclen').textContent = r.len || '';
- $('#rcsum button').addEventListener('click', () => $('#rcsum').classList.toggle('open'));
+ const r = P.rec[k], nm = nmOf();
+ const own = calls().find(x => String(recOf(x.c)) === String(k));
+ $('#rcback').href = own ? `#call-${encodeURIComponent(own.c.id)}` : '#calls';
+ $('#rcbackt').textContent = own ? '통화 정보' : '최근 기록';
+ let prev = null;
+ const tr = (r.t || []).map(([w, t]) => {
+  w = w === 'me' ? 'me' : 'them';
+  const h = w !== prev ? `<h4 class="${w}">${w === 'me' ? '나' : esc(nm)}</h4>` : '';
+  prev = w; return h + `<p>${esc(t)}</p>`;
+ }).join('');
+ $('#rcbody').innerHTML = `<div class="memo"><h1>${esc(r.title)}</h1><p class="mt">${own ? esc(own.d) + ' ' + esc(own.c.tm) + ' · ' : ''}${esc(r.len || '')}</p>
+<div class="au"><b>${IC.play}</b>${wave(k)}<span>${esc(r.len || '')}</span></div>
+${(r.sum || []).length ? `<div class="sum"><h3>${SV.spark}요약</h3><ul>${r.sum.map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>AI로 생성된 콘텐츠입니다</small></div>` : ''}
+<div class="tr">${tr}</div></div>`;
  $('#rcbody').scrollTop = 0;
 }
 
 const show = () => {
  const h = location.hash;
- const m = h.match(/^#rec-(.+)$/);
+ let m = h.match(/^#rec-(.+)$/);
  const rec = m && P.rec[decodeURIComponent(m[1])] ? decodeURIComponent(m[1]) : null;
- const v = rec ? 'r' : h === '#calls' ? 'c' : 'm';
- for (const x of ['m','c','r']) $('#v-'+x).classList.toggle('on', x === v);
- $('.phone').classList.toggle('dk', v !== 'm');
+ m = h.match(/^#call-(.+)$/);
+ const call = m ? findCall(decodeURIComponent(m[1])) : null;
+ const v = rec ? 'r' : call ? 'd' : /^#call/.test(h) ? 'c' : 'm';
+ for (const x of ['m','c','d','r']) $('#v-'+x).classList.toggle('on', x === v);
+ $('.phone').classList.toggle('ios', v !== 'm');
+ $('.phone').classList.toggle('grp', v === 'd');
  if (rec) renderRec(rec);
+ if (call) renderDetail(call);
  if (v === 'm') toEnd();
 };
 function renderAll() { $('#clock').textContent = P.status || '';
- const nm = P.name || '도련님'; $('#nm').textContent = nm; $('#nmrc').textContent = nm; $('#nmav').textContent = [...nm][0] || ''; renderChat(); renderLog(); show(); }
+ const nm = nmOf(); $('#nm').textContent = nm; $('#nmav').innerHTML = avHtml(nm); renderChat(); renderLog(); show(); }
 addEventListener('hashchange', show);
 addEventListener('load', toEnd);
 renderAll();

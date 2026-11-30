@@ -71,7 +71,7 @@
     if (p.endsWith('letters.html')) return 'letter';
     if (p.endsWith('ending.html')) return 'end';
     if (p.endsWith('news.html')) return 'news';
-    if (p.endsWith('phone.html')) return /^#(calls|rec-)/.test(h) ? 'call' : 'msg';
+    if (p.endsWith('phone.html')) return /^#(calls|call-|rec-)/.test(h) ? 'call' : 'msg';
     return 'cal';
   }
   function nav() {
