@@ -54,6 +54,8 @@ header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:
 .tail.me .b::after{right:-26px;width:26px;background:var(--screen);border-bottom-left-radius:10px}
 .tail.them .b::before{left:-7px;width:20px;background:var(--gray);border-bottom-right-radius:16px 14px}
 .tail.them .b::after{left:-26px;width:26px;background:var(--screen);border-bottom-right-radius:10px}
+.era{text-align:center;color:var(--sub);font-size:12px;font-weight:600;margin:20px 0 4px;display:flex;align-items:center;gap:10px}
+.era::before,.era::after{content:"";flex:1;border-top:.5px solid var(--line)}
 .read{text-align:right;color:var(--sub);font-size:11px;margin:3px 2px 0}
 .read b{font-weight:600}
 .call{display:flex;justify-content:center;margin:12px 0 6px}
@@ -132,6 +134,7 @@ header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:
 .sum h3 svg{width:16px;height:16px;color:#bf5af2}
 .sum ul{margin:8px 0 6px;padding-left:20px;font-size:15px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
 .sum small{font-size:11px;color:var(--sub)}
+.vmt p{margin:8px 0 0;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
 .tr h4{margin:22px 0 2px;font-size:13px;font-weight:600;color:var(--sub)}
 .tr h4.me{color:var(--blue)}
 .tr p{margin:4px 0 0;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}

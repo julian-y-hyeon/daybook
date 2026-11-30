@@ -25,6 +25,7 @@ const SV = {
  out:'<svg viewBox="0 0 18 18"><path d="M4 14 14 4M6 4h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  inn:'<svg viewBox="0 0 18 18"><path d="M14 4 4 14M12 14H4V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  blk:'<svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 4 10 10" stroke="currentColor" stroke-width="1.8"/></svg>',
+ vm:'<svg viewBox="0 0 18 18"><circle cx="4.5" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 12h9" stroke="currentColor" stroke-width="1.6"/></svg>',
  mic:'<svg viewBox="0 0 18 18"><rect x="6" y="1.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5M5.5 16.5h7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
  call:'<svg viewBox="0 0 20 20"><path d="M5 2.5 7.2 5c.4.5.4 1.2 0 1.6l-1 1c.9 1.7 2.3 3.1 4 4l1-1c.4-.4 1.1-.4 1.6 0l2.5 2.2c.5.5.5 1.3 0 1.8l-1 1C10.8 19 1 9.2 2.4 3.6l1-1c.5-.5 1.2-.5 1.6-.1Z" fill="currentColor"/></svg>',
  msg:'<svg viewBox="0 0 20 20"><path d="M10 3c4.4 0 8 2.7 8 6s-3.6 6-8 6c-.8 0-1.6-.1-2.3-.3L4 17l.8-3.2C3 12.7 2 11 2 9c0-3.3 3.6-6 8-6Z" fill="currentColor"/></svg>',
@@ -37,8 +38,14 @@ const SV = {
 const chat = $('#chat');
 const toEnd = () => { chat.style.scrollBehavior = 'auto'; chat.scrollTop = chat.scrollHeight; };
 function renderChat() {
- let prev = null;
+ let prev = null, wasOld = false;
+ const hasOld = P.log.some(m => m.old);
  chat.innerHTML = P.log.length ? P.log.map(m => {
+  let tag = '';
+  if (hasOld && !!m.old !== wasOld) { wasOld = !!m.old; prev = null; tag = `<div class="era">${wasOld ? '옛 휴대폰' : '새 휴대폰'}</div>`; }
+  return tag + item(m);
+ }).join('') : '<p class="empty-note">아직 기록이 없어요.</p>';
+ function item(m) {
   if (m.d) { prev = null; return `<div class="date"><b>${esc(m.d)}</b> ${esc(m.tm || '')}</div>`; }
   if (m.call) { prev = null; return `<div class="call${m.miss?' miss':''}"><span><svg viewBox="0 0 12 12"><path d="M3 1.2 4.6 3c.3.4.3.9 0 1.2l-.7.7c.6 1.2 1.6 2.2 2.8 2.8l.7-.7c.3-.3.8-.3 1.2 0L10.8 9c.4.4.4 1 0 1.4l-.7.7C7.3 12 0 4.7.9 1.9l.7-.7c.4-.4 1-.4 1.4 0Z" fill="currentColor"/></svg>${esc(m.call)}</span></div>`; }
   const f = m.f === 'me' ? 'me' : 'them';
@@ -49,7 +56,7 @@ function renderChat() {
   }).join('');
   prev = f;
   return out + (m.read ? `<div class="read"><b>읽음</b> ${esc(m.read)}</div>` : '');
- }).join('') : '<p class="empty-note">아직 기록이 없어요.</p>';
+ }
  toEnd();
 }
 
@@ -69,12 +76,14 @@ let filt = 'all';
 const calls = () => P.days.flatMap(g => (g.c || []).map(c => ({ c, d: g.d })));
 const findCall = id => calls().find(x => String(x.c.id) === String(id));
 const recOf = c => c.rec != null && P.rec[c.rec] ? c.rec : null;
+const isVm = k => k != null && !!(P.rec[k] || {}).vm;
+const infoOf = c => (c.info || '') + (c.old ? ' · 옛 휴대폰' : '');
 const label = c => `${c.n}${c.cnt ? ` (${c.cnt})` : ''}`;
 function renderLog() {
  $('#sxlog').innerHTML = P.days.map(g => {
   const rows = (g.c || []).filter(c => filt === 'all' || c.red).map(c => {
    const rec = recOf(c);
-   return `<a class="rc-row" href="#call-${encodeURIComponent(c.id)}"><span class="ic">${c.k === 'out' ? IC.out : ''}</span><span class="tx"><span class="nm${c.red ? ' red' : ''}">${esc(label(c))}</span><small>${esc(c.info || '')}</small></span><span class="tm">${esc(c.tm)}${rec != null ? SV.mic : ''}</span><span class="i" aria-label="통화 정보">${IC.info}</span></a>`;
+   return `<a class="rc-row" href="#call-${encodeURIComponent(c.id)}"><span class="ic">${c.k === 'out' ? IC.out : ''}</span><span class="tx"><span class="nm${c.red ? ' red' : ''}">${esc(label(c))}</span><small>${esc(infoOf(c))}</small></span><span class="tm">${esc(c.tm)}${rec != null ? (isVm(rec) ? SV.vm : SV.mic) : ''}</span><span class="i" aria-label="통화 정보">${IC.info}</span></a>`;
   }).join('');
   return rows ? `<div class="rc-day">${esc(g.d)}</div>${rows}` : '';
  }).join('') || '<p class="empty-note">통화 기록이 없어요.</p>';
@@ -92,7 +101,7 @@ function renderDetail(x) {
  const who = c.n || nmOf();
  $('#cdbody').innerHTML = `<div class="cd-head"><div class="av">${avHtml(who)}</div><h2>${esc(who)}</h2></div>
 <div class="cd-acts"><span>${SV.msg}메시지</span><span>${SV.call}전화</span><span>${SV.vid}영상</span><span>${IC.mail}메일</span></div>
-<div class="card"><div class="cd-log"><b>${esc(d)}</b><p><span>${esc(c.tm)}</span><span>${esc(c.info || '')}${c.cnt ? ` · ${esc(c.cnt)}회` : ''}</span></p></div>${rec != null ? `<a href="#rec-${encodeURIComponent(rec)}">통화 녹음<span style="display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px">${esc(P.rec[rec].len || '')}${IC.chev}</span></a>` : ''}</div>
+<div class="card"><div class="cd-log"><b>${esc(d)}</b><p><span>${esc(c.tm)}</span><span>${esc(infoOf(c))}${c.cnt ? ` · ${esc(c.cnt)}회` : ''}</span></p></div>${rec != null ? `<a href="#rec-${encodeURIComponent(rec)}">${isVm(rec) ? '음성 사서함' : '통화 녹음'}<span style="display:flex;align-items:center;gap:8px;color:var(--sub);font-size:15px">${esc(P.rec[rec].len || '')}${IC.chev}</span></a>` : ''}</div>
 ${c.num ? '<div class="card"><span class="t">새로운 연락처 등록</span><span class="t">기존 연락처에 추가</span></div>' : ''}
 <div class="card"><span class="t">이 발신자 차단</span></div>`;
  $('#cdbody').scrollTop = 0;
@@ -111,15 +120,16 @@ function renderRec(k) {
  $('#rcback').href = own ? `#call-${encodeURIComponent(own.c.id)}` : '#calls';
  $('#rcbackt').textContent = own ? '통화 정보' : '최근 기록';
  let prev = null;
- const tr = (r.t || []).map(([w, t]) => {
+ const vm = !!r.vm;
+ const tr = vm ? `<div class="sum vmt"><h3>받아쓰기</h3>${(r.t || []).map(([, t]) => `<p>${esc(t)}</p>`).join('')}</div>` : (r.t || []).map(([w, t]) => {
   w = w === 'me' ? 'me' : 'them';
   const h = w !== prev ? `<h4 class="${w}">${w === 'me' ? '나' : esc(nm)}</h4>` : '';
   prev = w; return h + `<p>${esc(t)}</p>`;
  }).join('');
- $('#rcbody').innerHTML = `<div class="memo"><h1>${esc(r.title)}</h1><p class="mt">${own ? esc(own.d) + ' ' + esc(own.c.tm) + ' · ' : ''}${esc(r.len || '')}</p>
+ $('#rcbody').innerHTML = `<div class="memo"><h1>${esc(r.title)}</h1><p class="mt">${vm && own ? esc(own.c.n || nm) + ' · ' : ''}${own ? esc(own.d) + ' ' + esc(own.c.tm) + ' · ' : ''}${esc(r.len || '')}</p>
 <div class="au"><b>${IC.play}</b>${wave(k)}<span>${esc(r.len || '')}</span></div>
-${(r.sum || []).length ? `<div class="sum"><h3>${SV.spark}요약</h3><ul>${r.sum.map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>AI로 생성된 콘텐츠입니다</small></div>` : ''}
-<div class="tr">${tr}</div></div>`;
+${vm ? tr : ''}${(r.sum || []).length ? `<div class="sum"><h3>${SV.spark}요약</h3><ul>${r.sum.map(x => `<li>${esc(x)}</li>`).join('')}</ul><small>AI로 생성된 콘텐츠입니다</small></div>` : ''}
+${vm ? '' : `<div class="tr">${tr}</div>`}</div>`;
  $('#rcbody').scrollTop = 0;
 }
 
