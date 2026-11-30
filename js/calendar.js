@@ -12,7 +12,9 @@ const DEFAULT={v:2,savedAt:0,modern:{date:'2026-08-23',time:'',where:'',routines
 const WORLDS=['fantasy','modern','hate'];
 const G=w=>w!=='fantasy';
 const WN=w=>((window.PANS||[]).find(x=>x.id===w)||{name:w}).name;
-const worldOf=h=>{const w=(h||'').slice(1);return WORLDS.includes(w)?w:'modern'};
+// 캘린더는 메뉴에 캘린더가 있는 판만 보이고 읽는다(완결 판은 뺀다)
+const CALW=WORLDS.filter(w=>((window.PANS||[]).find(x=>x.id===w)||{menu:[]}).menu.some(m=>m[1]==='cal'));
+const worldOf=h=>{const w=(h||'').slice(1);return CALW.includes(w)?w:CALW[0]};
 const validState=o=>!!(o&&o.events&&o.events.modern&&o.events.fantasy&&o.modern&&o.modern.date&&o.fantasy&&Array.isArray(o.fantasy.months));
 // 옛 저장본에 없는 세계(hate)를 채운다
 const fill=o=>{for(const w of WORLDS){if(!o[w])o[w]=JSON.parse(JSON.stringify(DEFAULT[w]));if(!o.events[w])o.events[w]={}}return o};
@@ -169,15 +171,15 @@ function applyLtm(o,all){
 const GH={files:[['modern','story-modern/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_최근기억.md','board'],['modern','story-modern/memory/레이너_고정기억.md','sun'],['fantasy','story/memory/레이너_고정기억.md','sun'],['hate','story-hate/memory/레이너_최근기억.md','board'],['hate','story-hate/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
-const goneN=()=>WORLDS.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
+const goneN=()=>CALW.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
 const ghHTML=()=>`<span>${esc(ghMsg)}</span>${(n=>n?`<span class="gonen">목록에서 빠진 일정 ${n}개 · 완료로 확정하거나 지워 주세요</span>`:'')(goneN())}${ghBusy?'':`<button class="btn" id="ghgo">${ghRetry?'다시 시도':'다시 불러오기'}</button>`}`;
 async function syncGitHub(byUser){
   if(ghBusy)return;ghBusy=true;setGh('GitHub 최근기억·장기기억 계획 읽는 중…');
-  let res;
-  try{res=await DB.readRepo(GH.files.map(f=>f[1]))}
+  const files=GH.files.filter(f=>f[0]==='all'||CALW.includes(f[0]));let res;
+  try{res=await DB.readRepo(files.map(f=>f[1]))}
   catch(e){ghBusy=false;setGh('GitHub에서 읽지 못했어요: '+(e.message||e),true);return}
   const got=[],errs=[];let changed=false;
-  for(const[w,path,kind]of GH.files){
+  for(const[w,path,kind]of files){
     const wn=w==='all'?'장기기억 계획':WN(w);
     const tx=res.files&&res.files[path];
     if(typeof tx!=='string'){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+((res.errors&&res.errors[path])||'파일이 없어요'));continue}
@@ -237,7 +239,7 @@ function render(){
   document.body.className=w==='fantasy'?'fan':'';
   if(w==='fantasy'&&P.m>F().months.length)P.m=F().months.length;
   const title=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
-  const syn=WORLDS.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
+  const syn=CALW.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
   $('#app').innerHTML=`<div class="wrap">
   <header class="top"><h1>볼프하임 캘린더</h1></header>
   <section class="today one" aria-label="지금 이야기 날짜">${tcard(w,w)}</section>

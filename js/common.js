@@ -60,7 +60,7 @@
   const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern' };
   function pan() {
     const file = location.pathname.split('/').pop() || '';
-    if (file === 'calendar.html') { const h = location.hash.slice(1); return panOf(h) ? h : 'modern'; }
+    if (file === 'calendar.html') { const h = location.hash.slice(1), c = PANS.filter(x => x.menu.some(m => m[1] === 'cal')); return c.some(x => x.id === h) ? h : (c[0] || {}).id; }
     const q = new URLSearchParams(location.search).get('p');
     return q && /^[a-z]+$/.test(q) && panOf(q) ? q : (DEF[file] || 'modern');
   }
