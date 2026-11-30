@@ -1,8 +1,8 @@
-// 편지: wolfheim 저장소 studio/daybook/letters.json에서 Edge Function으로 읽는다. 최신이 위.
+// 편지: wolfheim 저장소 studio/daybook/판/letters.json에서(판은 주소의 ?p=) Edge Function으로 읽는다. 최신이 위.
 (async () => {
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SRC = 'studio/daybook/letters.json';
+const SRC = DB.src('letters.json');
 await DB.requireLogin();
 DB.nav();
 const st = $('#st');

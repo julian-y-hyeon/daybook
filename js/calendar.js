@@ -6,12 +6,20 @@ const pad=n=>String(n).padStart(2,'0');
 const DEFAULT_SUN={"1":["09:00","15:30"],"2":["08:00","16:30"],"3":["06:30","17:45"],"4":["05:00","19:30"],"5":["03:45","21:00"],"6":["03:00","22:00"],"7":["03:15","21:45"],"8":["04:30","20:30"],"9":["05:45","18:45"],"10":["07:00","17:00"],"11":["08:00","15:45"],"12":["09:15","15:15"],"10h":["07:30","16:30"]};
 const DEFAULT={v:2,savedAt:0,modern:{date:'2026-08-23',time:'',where:'',routines:[],sig:'',synced:'',sun:DEFAULT_SUN},
   fantasy:{era:'제국력',y:1123,m:11,d:1,time:'',where:'',routines:[],months:[['1월',31],['2월',28],['3월',31],['4월',30],['5월',31],['6월',30],['7월',31],['8월',31],['9월',30],['10월',31],['11월',30],['12월',31]],weekdays:[],sig:'',synced:'',sun:DEFAULT_SUN},
-  events:{modern:{},fantasy:{}}};
+  hate:{date:'2026-02-12',time:'',where:'',routines:[],sig:'',synced:'',sun:DEFAULT_SUN},
+  events:{modern:{},fantasy:{},hate:{}}};
+// 세계 = 판. 판타지만 설정의 달 목록을 쓰고, 나머지(현대·hate)는 실제 달력(G)
+const WORLDS=['fantasy','modern','hate'];
+const G=w=>w!=='fantasy';
+const WN=w=>((window.PANS||[]).find(x=>x.id===w)||{name:w}).name;
+const worldOf=h=>{const w=(h||'').slice(1);return WORLDS.includes(w)?w:'modern'};
 const validState=o=>!!(o&&o.events&&o.events.modern&&o.events.fantasy&&o.modern&&o.modern.date&&o.fantasy&&Array.isArray(o.fantasy.months));
+// 옛 저장본에 없는 세계(hate)를 채운다
+const fill=o=>{for(const w of WORLDS){if(!o[w])o[w]=JSON.parse(JSON.stringify(DEFAULT[w]));if(!o.events[w])o.events[w]={}}return o};
 await DB.requireLogin();
 DB.nav();
 let S=JSON.parse(JSON.stringify(DEFAULT)),loadErr='',fresh=false;
-try{const row=await DB.loadDoc('calendar');if(row&&validState(row.data))S=row.data;else fresh=true}
+try{const row=await DB.loadDoc('calendar');if(row&&validState(row.data))S=fill(row.data);else fresh=true}
 catch(e){loadErr='불러오지 못했어요: '+(e.message||e)}
 
 /* 날짜 계산: 현대는 실제 달력, 판타지는 설정의 달 목록 */
@@ -27,14 +35,14 @@ const fSer=(y,m,d)=>{const M=F().months;let c=0;for(let i=0;i<m-1&&i<M.length;i+
 const fParse=k=>{const[y,m,d]=k.split('-').map(Number);return{y,m,d}};
 const fWd=n=>{const W=F().weekdays.length;return W?((n%W)+W)%W:0};
 const fLabel=k=>{const o=fParse(k),W=F().weekdays;return `${F().era} ${o.y}년 ${F().months[o.m-1]?.[0]??(o.m+'월')} ${o.d}일`+(W.length?` (${W[fWd(fSer(o.y,o.m,o.d))]})`:'')};
-const todayKey=w=>w==='modern'?S.modern.date:`${F().y}-${F().m}-${F().d}`;
-const label=(w,k)=>k==='미정'?'날짜 미정':(w==='modern'?mLabel(k):fLabel(k));
-const sortVal=(w,k)=>k==='미정'?-1e15:w==='modern'?dn(k):(o=>fSer(o.y,o.m,o.d))(fParse(k));
+const todayKey=w=>G(w)?S[w].date:`${F().y}-${F().m}-${F().d}`;
+const label=(w,k)=>k==='미정'?'날짜 미정':(G(w)?mLabel(k):fLabel(k));
+const sortVal=(w,k)=>k==='미정'?-1e15:G(w)?dn(k):(o=>fSer(o.y,o.m,o.d))(fParse(k));
 
 /* 화면 상태 */
 const posOf=k=>{const p=k.split('-').map(Number);return{y:p[0],m:p[1],sel:k}};
-let V={world:location.hash==='#fantasy'?'fantasy':'modern',mode:'cal',q:''};
-V.modern=posOf(todayKey('modern'));V.fantasy=posOf(todayKey('fantasy'));
+let V={world:worldOf(location.hash),mode:'cal',q:''};
+const resetPos=()=>{for(const w of WORLDS)V[w]=posOf(todayKey(w))};resetPos();
 V.cat=V.cat||'all';
 try{V.hideDone=localStorage.getItem('daybook.hideDone')==='1'}catch(e){V.hideDone=false}
 
@@ -68,9 +76,11 @@ function parseBoard(txt){
     if((a=it.match(/^(\d{1,2})\/(\d{1,2})\s*(?:\([^)]*\))?\s*,?\s*(.*)$/))||(a=it.match(/^(\d{1,2})월\s*(\d{1,2})일\s*(?:\([^)]*\))?\s*,?\s*(.*)$/))){mm=+a[1];dd=+a[2];rest=a[3]}
     else if(a=it.match(/^(\d{1,2})월\s*(초순|상순|중순|하순|초|말)\s*,?\s*(.*)$/)){mm=+a[1];dd=/말/.test(a[2])?'end':/하순/.test(a[2])?21:/중순/.test(a[2])?11:1;rest=a[3];lab=`${mm}월 ${a[2]}`}
     else{o.routines.push(it);continue}
+    let until='';{const u=rest.match(/^(까지|부터)\s*,?\s*(.*)$/);if(u){until=u[1];rest=u[2]}}
     let time='',t=rest.match(/^(새벽|아침|오전|점심|낮|오후|저녁|밤|해질녘|자정)\s*,?\s*(.*)$/)||rest.match(/^(\d{1,2}:\d{2}(?:~(?:\d{1,2}:\d{2}|\S+(?:\s+(?:전|후))?))?(?:\s*(?:전|후|쯤|경)(?=[\s,]))?)\s*,?\s*(.*)$/);
     if(t){time=t[1];rest=t[2]}
     if(lab)time=lab+(time?' '+time:'');
+    if(until)time=(time?time+' ':'')+until;
     const title=rest.split(/,\s+/)[0].replace(/\s*\([PTS]\d+[a-z]?(?:·[PTS]\d+[a-z]?)*\)\s*$/,'').trim()||rest;
     const codes=rest.match(/[PTS]\d+[a-z]?/g)||[];
     o.events.push({mm,dd,time,title,note:/,\s/.test(rest)?rest:codes.join('·')});
@@ -89,9 +99,9 @@ function applyBoard(o,keep){
   const put=(k,e)=>(E[k]||(E[k]=[])).push(e);
   const slots=o.events.map(e=>{
     const y=o.y+(e.mm<o.m-6?1:0);
-    const len=w==='modern'?mDays(y,e.mm):(X.months[e.mm-1]||[0,30])[1];
+    const len=G(w)?mDays(y,e.mm):(X.months[e.mm-1]||[0,30])[1];
     const d=e.dd==='end'?len:Math.min(e.dd,len);
-    return{e,k:w==='modern'?mKey(y,e.mm,d):`${y}-${e.mm}-${d}`};
+    return{e,k:G(w)?mKey(y,e.mm,d):`${y}-${e.mm}-${d}`};
   });
   const used=new Set(),hit=new Map();
   const take=(s,f)=>{const m=old.find(x=>!used.has(x)&&nt(x.e.title)===nt(s.e.title)&&f(x));if(m){used.add(m);hit.set(s,m)}};
@@ -105,7 +115,7 @@ function applyBoard(o,keep){
   const day=new Date(),today=`${day.getFullYear()}-${pad(day.getMonth()+1)}-${pad(day.getDate())}`;let gone=0;
   for(const x of old)if(!used.has(x)){if(!x.e.done){if(!x.e.gone)x.e.gone=today;gone++}put(x.k,x.e)}
   V[w]=posOf(todayKey(w));if(!keep&&w!==V.world){V.world=w;try{location.hash=w}catch(e){}}
-  return `${w==='modern'?'현대':'판타지'}: ${label(w,todayKey(w))}${o.time?' '+o.time:''}, 일정 ${o.events.length}개, 매일 할 일 ${o.routines.length}개를 반영했어요.`+(gone?` 목록에서 빠진 일정 ${gone}개는 지우지 않고 남겨 뒀어요.`:'');
+  return `${WN(w)}: ${label(w,todayKey(w))}${o.time?' '+o.time:''}, 일정 ${o.events.length}개, 매일 할 일 ${o.routines.length}개를 반영했어요.`+(gone?` 목록에서 빠진 일정 ${gone}개는 지우지 않고 남겨 뒀어요.`:'');
 }
 
 /* 해 뜸~짐: 고정기억 "북부 월별 날씨" */
@@ -125,7 +135,7 @@ function parseLtm(txt){
   for(const l of body.split('[끝]')[0].split('\n').map(x=>x.trim()).filter(x=>x.includes('|'))){
     const c=l.split('|').map(x=>x.trim());if(c[0]==='세계')continue;
     if(c.length<8)throw new Error('칸 수가 모자라요: '+l.slice(0,40));
-    const w=c[0]==='현대'?'modern':c[0]==='판타지'?'fantasy':null;if(!w)throw new Error('세계는 판타지나 현대여야 해요: '+c[0]);
+    const w=c[0]==='현대'?'modern':c[0]==='판타지'?'fantasy':c[0]==='hate'?'hate':null;if(!w)throw new Error('세계는 판타지·현대·hate 중 하나여야 해요: '+c[0]);
     items.push({w,date:c[1],time:c[2],title:c[3],codes:c[4],status:c[5]==='추가함'?'추가함':'추가 예정',dest:c[6],basis:c.slice(7).join(' | ')});
   }
   if(!items.length)throw new Error('항목 줄이 없어요.');
@@ -133,9 +143,9 @@ function parseLtm(txt){
 }
 function ltmKey(w,s){
   s=(s||'').trim();if(!s||s==='미정')return['미정',''];
-  const cur=w==='modern'?S.modern.date.split('-').map(Number):[F().y,F().m,F().d];
-  const mk=(y,m,d)=>w==='modern'?mKey(y,m,d):`${y}-${m}-${d}`;
-  const len=(y,m)=>w==='modern'?mDays(y,m):(F().months[m-1]||[0,30])[1];
+  const cur=G(w)?S[w].date.split('-').map(Number):[F().y,F().m,F().d];
+  const mk=(y,m,d)=>G(w)?mKey(y,m,d):`${y}-${m}-${d}`;
+  const len=(y,m)=>G(w)?mDays(y,m):(F().months[m-1]||[0,30])[1];
   const yOf=m=>cur[0]+(m<cur[1]-6?1:0);
   let r;
   if(r=s.match(/(-?\d+)년\s*(\d+)월\s*(\d+)일/))return[mk(+r[1],+r[2],+r[3]),''];
@@ -144,7 +154,7 @@ function ltmKey(w,s){
   return['미정','날짜: '+s];
 }
 function applyLtm(o,all){
-  const ws=all?['modern','fantasy']:[...new Set(o.items.map(i=>i.w))];
+  const ws=all?WORLDS:[...new Set(o.items.map(i=>i.w))];
   for(const w of ws){const E=S.events[w];for(const k of Object.keys(E)){E[k]=E[k].filter(e=>e.src!=='ltm');if(!E[k].length)delete E[k]}}
   for(const i of o.items){
     const[k,lab]=ltmKey(i.w,i.date),E=S.events[i.w];
@@ -156,10 +166,10 @@ function applyLtm(o,all){
 }
 
 /* GitHub 커넥터로 최근기억 직접 읽기 (읽기만 함) */
-const GH={files:[['modern','story-modern/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_최근기억.md','board'],['modern','story-modern/memory/레이너_고정기억.md','sun'],['fantasy','story/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
+const GH={files:[['modern','story-modern/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_최근기억.md','board'],['modern','story-modern/memory/레이너_고정기억.md','sun'],['fantasy','story/memory/레이너_고정기억.md','sun'],['hate','story-hate/memory/레이너_최근기억.md','board'],['hate','story-hate/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
-const goneN=()=>['modern','fantasy'].reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
+const goneN=()=>WORLDS.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
 const ghHTML=()=>`<span>${esc(ghMsg)}</span>${(n=>n?`<span class="gonen">목록에서 빠진 일정 ${n}개 · 완료로 확정하거나 지워 주세요</span>`:'')(goneN())}${ghBusy?'':`<button class="btn" id="ghgo">${ghRetry?'다시 시도':'다시 불러오기'}</button>`}`;
 async function syncGitHub(byUser){
   if(ghBusy)return;ghBusy=true;setGh('GitHub 최근기억·장기기억 계획 읽는 중…');
@@ -168,13 +178,13 @@ async function syncGitHub(byUser){
   catch(e){ghBusy=false;setGh('GitHub에서 읽지 못했어요: '+(e.message||e),true);return}
   const got=[],errs=[];let changed=false;
   for(const[w,path,kind]of GH.files){
-    const wn=w==='all'?'장기기억 계획':w==='modern'?'현대':'판타지';
+    const wn=w==='all'?'장기기억 계획':WN(w);
     const tx=res.files&&res.files[path];
     if(typeof tx!=='string'){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+((res.errors&&res.errors[path])||'파일이 없어요'));continue}
     try{
       if(kind==='ltm'){if(tx!==S.ltmSrc){applyLtm(parseLtm(tx),true);S.ltmSrc=tx;changed=true;got.push('장기기억 계획 새로 반영')}continue}
       if(kind==='sun'){const o=parseSun(tx);if(JSON.stringify(o)!==JSON.stringify(S[w].sun||null)){S[w].sun=o;changed=true;got.push(wn+' 해 시각 새로 반영')}continue}
-      const o=parseBoard(tx);if(o.w!==w)throw new Error('세계가 맞지 않아요');
+      const o=parseBoard(tx);if(G(o.w)&&G(w))o.w=w;if(o.w!==w)throw new Error('세계가 맞지 않아요');
       if(S[w].sig!==o.sig){applyBoard(o,true);changed=true;got.push(wn+' 새로 반영')}else got.push(wn+' 그대로')}
     catch(x){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+x.message)}
   }
@@ -199,7 +209,7 @@ function evBtn(w,k,e){const meta=[isL(e)&&e.dest&&'들어갈 곳 '+e.dest,isL(e)
 const evRow=(w,k,e)=>evBtn(w,k,e)+(isGone(e)?`<button class="btn fin" data-fin="${esc(e.id)}" data-k="${esc(k)}">완료로 확정</button>`:'');
 function calHTML(){
   const w=V.world,P=V[w],tk=todayKey(w);let head,cols,cells=[];
-  if(w==='modern'){cols=7;head=MW;const nd=mDays(P.y,P.m);
+  if(G(w)){cols=7;head=MW;const nd=mDays(P.y,P.m);
     for(let i=0;i<mWd(dn(mKey(P.y,P.m,1)));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:mKey(P.y,P.m,d),d})}
   else{head=F().weekdays;cols=head.length||7;const nd=F().months[P.m-1][1];
     for(let i=0;i<fWd(fSer(P.y,P.m,1));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:`${P.y}-${P.m}-${d}`,d})}
@@ -221,13 +231,13 @@ function listItems(){
   if(!groups.length)return `<p class="empty">${q?'검색 결과가 없어요.':'아직 일정이 없어요. 달력에서 날짜를 눌러 추가해 보세요.'}</p>`;
   return groups.map(([k,a])=>`<div class="grp">${k==='미정'?`<h3 class="gh">날짜 미정</h3>`:`<button class="gh" data-jump="${esc(k)}">${esc(label(w,k))}${k===tk?' · 지금':''}</button>`}${a.sort((x,y)=>(x.time||'~').localeCompare(y.time||'~')).map(e=>evRow(w,k,e)).join('')}</div>`).join('');
 }
-function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${x==='modern'?cityIcon:moonIcon}<span><small>${x==='modern'?'현대':'판타지'} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
+function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${G(x)?cityIcon:moonIcon}<span><small>${esc(WN(x))} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
 function render(){
   const w=V.world,P=V[w];
   document.body.className=w==='fantasy'?'fan':'';
   if(w==='fantasy'&&P.m>F().months.length)P.m=F().months.length;
-  const title=w==='modern'?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
-  const syn=[S.modern.synced&&'현대 '+S.modern.synced,S.fantasy.synced&&'판타지 '+S.fantasy.synced].filter(Boolean).join(', ');
+  const title=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
+  const syn=WORLDS.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
   $('#app').innerHTML=`<div class="wrap">
   <header class="top"><h1>볼프하임 캘린더</h1></header>
   <section class="today one" aria-label="지금 이야기 날짜">${tcard(w,w)}</section>
@@ -250,10 +260,11 @@ document.body.insertAdjacentHTML('beforeend',`
 <label>메모<textarea name="note" rows="3"></textarea></label><p class="err" id="ederr"></p>
 <div class="acts"><button type="button" class="btn danger" id="del">삭제</button><span class="sp"></span><button type="button" class="btn" id="cancel">취소</button><button class="btn pri" type="submit">저장</button></div></form></dialog>
 <dialog id="sd"><form id="sdf"><h3>설정·최근기억</h3>
-<fieldset><legend>붙여넣기</legend><p class="hint">장기기억 계획은 저장소 <b>studio/daybook/calendar.md</b>에서 알아서 읽어 와요. 급할 때만 <b>[볼프하임 캘린더 업데이트]</b> 블록을 붙여 넣으세요(그 블록에 있는 세계의 장기기억 항목만 바뀌고, 다음에 calendar.md가 바뀌면 그 내용으로 다시 맞춰져요). 평소에는 페이지를 열 때 GitHub에서 알아서 읽어 와요(Edge Function을 거쳐 읽기만 해요). GitHub를 못 읽을 때만 이걸 쓰세요. 저장소의 <b>story/memory/레이너_최근기억.md</b>(판타지)나 <b>story-modern/memory/레이너_최근기억.md</b>(현대)의 상태판을 붙여 넣으세요. 날짜를 보고 어느 세계인지 알아서 고르고, 지금 날짜·위치·다가오는 일정을 바꿔요. 전에 최근기억에서 가져온 일정은 새 것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.</p>
+<fieldset><legend>붙여넣기</legend><p class="hint">장기기억 계획은 저장소 <b>studio/daybook/calendar.md</b>에서 알아서 읽어 와요. 급할 때만 <b>[볼프하임 캘린더 업데이트]</b> 블록을 붙여 넣으세요(그 블록에 있는 세계의 장기기억 항목만 바뀌고, 다음에 calendar.md가 바뀌면 그 내용으로 다시 맞춰져요). 평소에는 페이지를 열 때 GitHub에서 알아서 읽어 와요(Edge Function을 거쳐 읽기만 해요). GitHub를 못 읽을 때만 이걸 쓰세요. 저장소의 <b>story/memory/레이너_최근기억.md</b>(판타지), <b>story-hate/memory/레이너_최근기억.md</b>(hate), <b>story-modern/memory/레이너_최근기억.md</b>(현대)의 상태판을 붙여 넣으세요. 날짜를 보고 판타지인지 알아서 고르고, 현대 날짜면 지금 보고 있는 판(현대·hate)에 넣으며, 지금 날짜·위치·다가오는 일정을 바꿔요. 전에 최근기억에서 가져온 일정은 새 것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.</p>
 <textarea id="mem" rows="5" spellcheck="false" aria-label="최근기억 붙여넣기" placeholder="- 현재 스토리 날짜·시각: …&#10;- 다가오는 일정: …"></textarea>
 <div class="acts" style="margin-top:8px"><button type="button" class="btn pri" id="memgo">반영하기</button><span class="hint" id="memm" style="margin:0"></span></div></fieldset>
 <fieldset><legend>현대</legend><div class="two"><label>지금 이야기 날짜<input type="date" name="mDate" required></label><label>시각<input name="mTime" placeholder="20:55"></label></div><label>위치·시간대<input name="mWhere"></label></fieldset>
+<fieldset><legend>hate</legend><div class="two"><label>지금 이야기 날짜<input type="date" name="hDate" required></label><label>시각<input name="hTime" placeholder="22:08"></label></div><label>위치·시간대<input name="hWhere"></label></fieldset>
 <fieldset><legend>판타지</legend>
 <div class="two"><label>연호<input name="era" required maxlength="20"></label><label>시각<input name="fTime" placeholder="09:47"></label></div>
 <label>지금 이야기 날짜 (년, 월, 일)<span class="three"><input name="fy" type="number" required aria-label="년"><input name="fm" type="number" min="1" required aria-label="월"><input name="fd" type="number" min="1" required aria-label="일"></span></label>
@@ -272,7 +283,7 @@ function openEd(k,id){
   $('#edh').textContent=ev?'일정 고치기':'새 일정';$('#edd').textContent=label(w,k)+(ev&&ev.src==='ltm'?' · 다음에 장기기억 블록을 붙여 넣으면 새 내용으로 바뀌어요':'')+(ev&&ev.src==='mem'?' · 고치면 직접 넣은 일정이 돼서 다음 최근기억 반영 때 맞춰 보지 않아요(완료 체크만 바꾸면 그대로예요)':'')+(ev&&isGone(ev)?` · ${ev.gone}에 최근기억 목록에서 빠졌어요`:'');
   for(const n of['title','time','place','who','note','codes','dest','basis'])fe(f,n).value=ev?(ev[n]||''):'';
   fe(f,'cat').value=ev&&isL(ev)?'ltm':ev&&isP(ev)?'plan':'play';fe(f,'status').value=ev&&ev.status==='추가함'?'추가함':'추가 예정';
-  fe(f,'date').value=k==='미정'?'':k;fe(f,'date').placeholder=(w==='modern'?'2026-08-25':'1123-11-7')+' · 비우면 날짜 미정';
+  fe(f,'date').value=k==='미정'?'':k;fe(f,'date').placeholder=(G(w)?'2026-08-25':'1123-11-7')+' · 비우면 날짜 미정';
   fe(f,'done').checked=!!(ev&&ev.done);
   $('#ltmf').style.display=fe(f,'cat').value==='ltm'?'':'none';$('#donef').style.display=fe(f,'cat').value==='ltm'?'none':'';$('#ederr').textContent='';
   $('#del').style.display=ev?'':'none';$('#del').textContent='삭제';
@@ -282,7 +293,7 @@ $('#edf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,val=
   const{w,k,id}=edCtx,err=t=>{$('#ederr').textContent=t};
   let nk=val('date');
   if(!nk)nk='미정';
-  else if(w==='modern'){const r=nk.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!r||+r[2]<1||+r[2]>12||+r[3]<1||+r[3]>mDays(+r[1],+r[2]))return err('날짜는 2026-08-25처럼 써 주세요.');nk=mKey(+r[1],+r[2],+r[3])}
+  else if(G(w)){const r=nk.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!r||+r[2]<1||+r[2]>12||+r[3]<1||+r[3]>mDays(+r[1],+r[2]))return err('날짜는 2026-08-25처럼 써 주세요.');nk=mKey(+r[1],+r[2],+r[3])}
   else{const r=nk.match(/^(-?\d+)-(\d{1,2})-(\d{1,2})$/);const M=F().months;if(!r||+r[2]<1||+r[2]>M.length||+r[3]<1||+r[3]>M[+r[2]-1][1])return err('날짜는 1123-11-7처럼 써 주세요.');nk=`${+r[1]}-${+r[2]}-${+r[3]}`}
   const old=id?(S.events[w][k]||[]).find(x=>x.id===id):null,ltm=val('cat')==='ltm';
   const o={id:id||Math.random().toString(36).slice(2,9),title,time:val('time'),place:val('place'),who:val('who'),note:val('note')};
@@ -298,6 +309,7 @@ $('#edf').addEventListener('change',e=>{if(e.target.name==='cat'){$('#ltmf').sty
 function openSet(){
   const f=$('#sdf'),Fx=F(),M=S.modern;
   fe(f,'mDate').value=M.date;fe(f,'mTime').value=M.time||'';fe(f,'mWhere').value=M.where||'';
+  fe(f,'hDate').value=S.hate.date;fe(f,'hTime').value=S.hate.time||'';fe(f,'hWhere').value=S.hate.where||'';
   fe(f,'era').value=Fx.era;fe(f,'fTime').value=Fx.time||'';fe(f,'fy').value=Fx.y;fe(f,'fm').value=Fx.m;fe(f,'fd').value=Fx.d;fe(f,'fWhere').value=Fx.where||'';
   fe(f,'months').value=Fx.months.map(m=>m[0]+' '+m[1]).join('\n');fe(f,'wds').value=Fx.weekdays.join(', ');
   $('#bk').value=JSON.stringify(S);$('#serr').textContent='';$('#bkm').textContent='';$('#memm').textContent='';$('#mem').value='';$('#sd').showModal();
@@ -310,16 +322,18 @@ $('#sdf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=
   if(!Number.isFinite(fy)||!(fm>=1&&fm<=months.length))return err(`월은 1~${months.length} 사이여야 해요.`);
   if(!(fd>=1&&fd<=months[fm-1][1]))return err(`${months[fm-1][0]}은 1~${months[fm-1][1]}일까지예요.`);
   if(!v('mDate'))return err('현대 날짜를 채워 주세요.');
+  if(!v('hDate'))return err('hate 날짜를 채워 주세요.');
   Object.assign(S.modern,{date:v('mDate'),time:v('mTime'),where:v('mWhere')});
+  Object.assign(S.hate,{date:v('hDate'),time:v('hTime'),where:v('hWhere')});
   Object.assign(S.fantasy,{era:v('era')||'제국력',y:fy,m:fm,d:fd,time:v('fTime'),where:v('fWhere'),months,weekdays:wds});
-  V.modern=posOf(todayKey('modern'));V.fantasy=posOf(todayKey('fantasy'));
+  resetPos();
   $('#sd').close();commit()});
 
 /* 이벤트 */
 function goTo(k){const P=V[V.world],p=k.split('-').map(Number);P.y=p[0];P.m=p[1];P.sel=k;V.mode='cal';render()}
-function nav(d){const w=V.world,P=V[w];if(!d)return goTo(todayKey(w));const n=w==='modern'?12:F().months.length;P.m+=d;if(P.m<1){P.m=n;P.y--}if(P.m>n){P.m=1;P.y++}render()}
+function nav(d){const w=V.world,P=V[w];if(!d)return goTo(todayKey(w));const n=G(w)?12:F().months.length;P.m+=d;if(P.m<1){P.m=n;P.y--}if(P.m>n){P.m=1;P.y++}render()}
 function setWorld(w){V.world=w;render();try{if(location.hash!=='#'+w)location.hash=w}catch(e){}}
-addEventListener('hashchange',()=>{const w=location.hash==='#fantasy'?'fantasy':'modern';if(w!==V.world){V.world=w;render()}});
+addEventListener('hashchange',()=>{const w=worldOf(location.hash);if(w!==V.world){V.world=w;render()}});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.w){setWorld(d.w);if(d.today)goTo(todayKey(d.w))}
@@ -336,11 +350,11 @@ document.addEventListener('click',async e=>{
   else if(t.id==='cancel')$('#ed').close();
   else if(t.id==='scancel')$('#sd').close();
   else if(t.id==='ghgo')syncGitHub(true);
-  else if(t.id==='memgo'){try{const tx=$('#mem').value,msg=tx.includes('[볼프하임 캘린더 업데이트]')?applyLtm(parseLtm(tx)):applyBoard(parseBoard(tx));$('#sd').close();setStatus(msg);commit();setStatus(msg)}catch(x){$('#memm').textContent=x.message||'읽지 못했어요.'}}
+  else if(t.id==='memgo'){try{const tx=$('#mem').value,msg=tx.includes('[볼프하임 캘린더 업데이트]')?applyLtm(parseLtm(tx)):applyBoard((o=>{if(G(o.w))o.w=G(V.world)?V.world:'modern';return o})(parseBoard(tx)));$('#sd').close();setStatus(msg);commit();setStatus(msg)}catch(x){$('#memm').textContent=x.message||'읽지 못했어요.'}}
   else if(t.id==='del'){if(!delArm){delArm=true;t.textContent='한 번 더 누르면 삭제';return}
     const{w,k,id}=edCtx,arr=S.events[w][k]||[];S.events[w][k]=arr.filter(x=>x.id!==id);if(!S.events[w][k].length)delete S.events[w][k];$('#ed').close();commit()}
   else if(t.id==='copy'){try{await navigator.clipboard.writeText($('#bk').value);$('#bkm').textContent='복사했어요.'}catch(x){$('#bk').select();$('#bkm').textContent='자동 복사가 막혀 있어요. 선택된 텍스트를 직접 복사해 주세요.'}}
-  else if(t.id==='imp'){try{const o=JSON.parse($('#bk').value);if(!validState(o))throw 0;S=o;V.modern=posOf(todayKey('modern'));V.fantasy=posOf(todayKey('fantasy'));$('#sd').close();commit()}catch(x){$('#bkm').textContent='불러올 수 없는 내용이에요. 백업 텍스트 전체를 붙여 넣었는지 확인해 주세요.'}}
+  else if(t.id==='imp'){try{const o=JSON.parse($('#bk').value);if(!validState(o))throw 0;S=fill(o);resetPos();$('#sd').close();commit()}catch(x){$('#bkm').textContent='불러올 수 없는 내용이에요. 백업 텍스트 전체를 붙여 넣었는지 확인해 주세요.'}}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){V.q=e.target.value;$('#lst').innerHTML=listItems()}});
 render();

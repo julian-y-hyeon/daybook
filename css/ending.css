@@ -1,0 +1,27 @@
+/* 엔딩: 완결 판의 엔딩 소설. 마디 하나씩 읽는다 */
+:root{color-scheme:light dark;--bg:#f4f3f0;--ink:#16181c;--mute:#5d636e;--line:#e3e5ea;--cell:#fff;--acc:#0a5cff;--paper:#fffdf8;--pink:#22201c}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2e35;--cell:#1a1d22;--acc:#5c95ff;--paper:#1d1f24;--pink:#e8e4dc}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.top{margin-bottom:22px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 'Gowun Batang',serif;margin:0}
+.sub{margin:6px 0 0;color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px;position:sticky;top:64px}
+.list a{display:block;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cell);color:inherit;text-decoration:none;font:700 16px/1.35 'Gowun Batang',serif}
+.list a[aria-current]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.list a:hover{border-color:var(--mute)}
+.paper{background:var(--paper);color:var(--pink);border:1px solid var(--line);border-radius:6px;padding:clamp(28px,6vw,56px) clamp(22px,6vw,60px);font:18px/1.95 'Gowun Batang',serif;max-width:680px}
+.paper h2{font-size:24px;margin:0 0 1.2em}
+.paper p{margin:0 0 1.1em}
+.paper hr{border:0;text-align:center;margin:1.8em 0}
+.paper hr::after{content:'＊';color:var(--mute)}
+.paper ul{padding-left:1.2em;margin:0 0 1.1em}
+.paper li{margin-bottom:.5em}
+.paper .end{text-align:center;margin-top:2em}
+.turn{max-width:680px;display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.turn a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:999px;font:700 15px 'Gowun Batang',serif}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.st{color:var(--mute);font-size:14px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}.list{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}.list a{flex:none}.paper{font-size:17px}}

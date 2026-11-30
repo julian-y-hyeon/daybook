@@ -1,10 +1,10 @@
-// 신문. 데이터는 wolfheim 저장소 studio/daybook/news.json에서 Edge Function으로 읽는다.
+// 신문. 데이터는 wolfheim 저장소 studio/daybook/판/news.json에서(판은 주소의 ?p=) Edge Function으로 읽는다.
 (async () => {
 await DB.requireLogin();
 DB.nav();
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SRC = 'studio/daybook/news.json';
+const SRC = DB.src('news.json');
 let N = { outlets: {}, feed: [], articles: {} };
 try {
  const res = await DB.readRepo([SRC]);
@@ -19,7 +19,7 @@ try {
 const IMGS = {};
 function img(name) {
  if (!IMGS[name]) {
-  const p = 'studio/daybook/news/' + name;
+  const p = DB.src('news/' + name);
   IMGS[name] = DB.readRepo([p]).then(r => r.files && r.files[p] ? 'data:image/webp;base64,' + r.files[p] : null).catch(() => null);
  }
  return IMGS[name];

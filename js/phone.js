@@ -1,4 +1,4 @@
-// 통화 · 문자. 옛 아티팩트의 화면을 그대로 두고, 데이터는 wolfheim 저장소 studio/daybook/phone.json에서 Edge Function으로 읽는다.
+// 통화 · 문자. 옛 아티팩트의 화면을 그대로 두고, 데이터는 wolfheim 저장소 studio/daybook/판/phone.json에서(판은 주소의 ?p=) Edge Function으로 읽는다.
 (async () => {
 await DB.requireLogin();
 DB.nav();
@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const NOTE = '대화이력에서 옮긴 통화입니다. 시각이 기록에 없는 통화와 초 단위 통화 시간은 앞뒤 장면으로 추정했습니다. 녹음 대본에는 두 사람이 소리 내어 한 말만 담았습니다.';
 const EMPTY = { status: '', open: '', log: [], rec: {}, days: [] };
 const valid = o => !!(o && Array.isArray(o.log) && Array.isArray(o.days) && o.rec && typeof o.rec === 'object');
-const SRC = 'studio/daybook/phone.json';
+const SRC = DB.src('phone.json');
 
 let P = JSON.parse(JSON.stringify(EMPTY)), msg = '';
 try {
@@ -90,7 +90,8 @@ const show = () => {
  if (rec) renderRec(rec);
  if (v === 'm') toEnd();
 };
-function renderAll() { $('#clock').textContent = P.status || ''; renderChat(); renderLog(); show(); }
+function renderAll() { $('#clock').textContent = P.status || '';
+ const nm = P.name || '도련님'; $('#nm').textContent = nm; $('#nmrc').textContent = nm; $('#nmav').textContent = [...nm][0] || ''; renderChat(); renderLog(); show(); }
 addEventListener('hashchange', show);
 addEventListener('load', toEnd);
 renderAll();

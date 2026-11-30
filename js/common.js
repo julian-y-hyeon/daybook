@@ -51,32 +51,44 @@
 .dbnav a.on{background:#f2f2f5;color:#16161a}
 .dbnav .sp{flex:1}
 .dbnav a.home{color:#8e8e99;padding-left:4px}
-.dbnav a:focus-visible,.dbnav button:focus-visible{outline:2px solid #7aa7ff;outline-offset:2px}`;
-  // 세계마다 메뉴가 다르다. 현대: 캘린더·문자·전화·기사, 판타지: 캘린더·편지
-  const MENUS = {
-    modern: [['calendar.html#modern', 'cal', '캘린더'], ['phone.html#messages', 'msg', '문자'], ['phone.html#calls', 'call', '전화'], ['news.html', 'news', '기사']],
-    fantasy: [['calendar.html#fantasy', 'cal', '캘린더'], ['letters.html', 'letter', '편지']]
-  };
+.dbnav a:focus-visible,.dbnav button:focus-visible{outline:2px solid #7aa7ff;outline-offset:2px}
+.dbnav .done{font-size:12px;color:#8e8e99;border:1px solid #3a3a44;border-radius:999px;padding:3px 8px;margin-left:2px;white-space:nowrap}`;
+  // 판 목록(config.js PANS)에서 메뉴를 그린다.
+  const PANS = window.PANS || [];
+  const panOf = id => PANS.find(x => x.id === id);
+  // 지금 판: 캘린더는 주소 끝 #판, 나머지는 ?p=판. 없으면 그 화면의 옛 기본 판.
+  const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern' };
+  function pan() {
+    const file = location.pathname.split('/').pop() || '';
+    if (file === 'calendar.html') { const h = location.hash.slice(1); return panOf(h) ? h : 'modern'; }
+    const q = new URLSearchParams(location.search).get('p');
+    return q && /^[a-z]+$/.test(q) && panOf(q) ? q : (DEF[file] || 'modern');
+  }
+  // wolfheim 저장소 안 그 판의 데이터 경로
+  const src = name => `studio/daybook/${pan()}/${name}`;
   function where() {
     const p = location.pathname, h = location.hash;
-    if (p.endsWith('letters.html')) return ['fantasy', 'letter'];
-    if (p.endsWith('news.html')) return ['modern', 'news'];
-    if (p.endsWith('phone.html')) return ['modern', /^#(calls|rec-)/.test(h) ? 'call' : 'msg'];
-    return [h === '#fantasy' ? 'fantasy' : 'modern', 'cal'];
+    if (p.endsWith('letters.html')) return 'letter';
+    if (p.endsWith('ending.html')) return 'end';
+    if (p.endsWith('news.html')) return 'news';
+    if (p.endsWith('phone.html')) return /^#(calls|rec-)/.test(h) ? 'call' : 'msg';
+    return 'cal';
   }
   function nav() {
     const st = document.createElement('style'); st.textContent = NAV_CSS; document.head.appendChild(st);
     const n = document.createElement('nav'); n.className = 'dbnav'; n.setAttribute('aria-label', '메뉴');
     document.body.prepend(n);
     const draw = () => {
-      const [w, page] = where();
-      n.innerHTML = `<a href="home.html" class="home" aria-label="처음으로, 지금 ${w === 'modern' ? '현대' : '판타지'}">‹ ${w === 'modern' ? '현대' : '판타지'}</a>` +
-        MENUS[w].map(([href, p, name]) => `<a href="${href}" data-p="${p}"${p === page ? ' class="on" aria-current="page"' : ''}>${name}</a>`).join('') +
+      const P = panOf(pan()) || { name: pan(), state: '', menu: [] }, page = where();
+      const done = P.state === '완결';
+      n.innerHTML = `<a href="home.html" class="home" aria-label="처음으로, 지금 ${P.name}${done ? ', 완결' : ''}">‹ ${P.name}</a>` +
+        (done ? '<span class="done">완결</span>' : '') +
+        P.menu.map(([href, p, name]) => `<a href="${href}" data-p="${p}"${p === page ? ' class="on" aria-current="page"' : ''}>${name}</a>`).join('') +
         '<span class="sp"></span><button type="button" id="dblogout">로그아웃</button>';
       n.querySelector('#dblogout').addEventListener('click', logout);
     };
     draw(); addEventListener('hashchange', draw);
   }
 
-  window.DB = { sb, requireLogin, loadDoc, saveDoc, readRepo, logout, nav };
+  window.DB = { sb, requireLogin, loadDoc, saveDoc, readRepo, logout, nav, pan, src };
 })();

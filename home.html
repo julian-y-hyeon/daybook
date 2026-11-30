@@ -15,7 +15,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var
 header{display:flex;align-items:center;justify-content:space-between;padding:16px max(4vw,16px)}
 header b{font-size:18px}
 header button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);font:600 14px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
-main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:8px max(4vw,16px) max(6vh,24px);max-width:1100px;width:100%;margin:0 auto;align-content:center}
+main{flex:1;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:16px;padding:8px max(4vw,16px) max(6vh,24px);max-width:1100px;width:100%;margin:0 auto;align-content:center}
 .w{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:min(62vh,520px);padding:28px;border-radius:22px;text-decoration:none;overflow:hidden;transition:transform .2s}
 .w:hover{transform:translateY(-3px)}
 .w svg{position:absolute;top:28px;left:28px;width:64px;height:64px}
@@ -30,6 +30,16 @@ main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
 .fa{background:radial-gradient(120% 80% at 90% 0%,#5a2b50,transparent 60%),#24131f;color:#efe9f2}
 .fa h2{font-family:'Gowun Batang',serif;font-weight:700}
 .fa li{background:rgba(255,122,89,.16);color:#ffb19c}
+.ha{background:radial-gradient(120% 80% at 90% 0%,#5a1f24,transparent 60%),#1b1416;color:#f3e9e8}
+.ha h2{font-weight:700;letter-spacing:.02em}
+.ha li{background:rgba(255,92,92,.16);color:#ffb3ad}
+.arc{max-width:1100px;width:100%;margin:0 auto;padding:0 max(4vw,16px) max(6vh,24px)}
+.arc h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--mute)}
+.arc div{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.arc .w{min-height:150px;padding:72px 20px 20px;border-radius:16px;gap:6px}
+.arc .w svg{top:20px;left:20px;width:40px;height:40px}
+.arc .w h2{font-size:28px}
+.arc .w .done{position:absolute;top:20px;right:20px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid currentColor;opacity:.7}
 .w:focus-visible,header button:focus-visible{outline:3px solid #7aa7ff;outline-offset:3px}
 @media(max-width:640px){main{grid-template-columns:minmax(0,1fr);align-content:start}.w{min-height:240px;padding:22px}.w svg{top:22px;left:22px;width:52px;height:52px}}
 @media (prefers-reduced-motion:reduce){.w{transition:none}.w:hover{transform:none}}
@@ -37,18 +47,8 @@ main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
 </head>
 <body>
 <header><b>Daybook</b><button type="button" id="out">로그아웃</button></header>
-<main>
- <a class="w mo" href="calendar.html#modern">
-  <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 58h52"/><path d="M12 58V26h14v32M26 58V10h16v48M42 58V32h10v26"/><path d="M31 18h6M31 26h6M31 34h6M31 42h6M16 34h6M16 42h6M46 40h2M46 48h2"/></g></svg>
-  <h2>현대</h2><p>2026년</p>
-  <ul><li>캘린더</li><li>문자</li><li>전화</li><li>기사</li></ul>
- </a>
- <a class="w fa" href="calendar.html#fantasy">
-  <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 40A20 20 0 0 1 40 8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 14v6M47 17h6" stroke="currentColor" stroke-width="2"/></svg>
-  <h2>판타지</h2><p>제국력 1123년</p>
-  <ul><li>캘린더</li><li>편지</li></ul>
- </a>
-</main>
+<main id="live"></main>
+<section class="arc" id="arc" aria-labelledby="arch" hidden><h3 id="arch">보관함 · 완결된 판</h3><div id="arcl"></div></section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/common.js"></script>
@@ -56,6 +56,22 @@ main{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
 (async () => {
   await DB.requireLogin();
   document.getElementById('out').addEventListener('click', DB.logout);
+  // 판 목록(config.js PANS)에서 카드를 그린다. 진행은 위, 완결은 보관함
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ICON = {
+    city: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 58h52"/><path d="M12 58V26h14v32M26 58V10h16v48M42 58V32h10v26"/><path d="M31 18h6M31 26h6M31 34h6M31 42h6M16 34h6M16 42h6M46 40h2M46 48h2"/></g></svg>',
+    moon: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 40A20 20 0 0 1 40 8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 14v6M47 17h6" stroke="currentColor" stroke-width="2"/></svg>',
+    thorn: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 56V22"/><path d="M32 22c-8 0-14-6-14-14 8 0 14 6 14 14zM32 22c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M32 34l-7-4M32 44l7-4"/></g></svg>'
+  };
+  const LOOK = { fantasy: ['fa', 'moon'], modern: ['mo', 'city'], hate: ['ha', 'thorn'] };
+  const card = p => { const [c, i] = LOOK[p.id] || ['mo', 'city'], done = p.state === '완결';
+    return `<a class="w ${c}" href="${esc(p.menu[0] ? p.menu[0][0] : 'home.html')}">${ICON[i]}${done ? '<span class="done">완결</span>' : ''}<h2>${esc(p.name)}</h2><p>${esc(p.sub)}</p><ul>${p.menu.map(m => `<li>${esc(m[2])}</li>`).join('')}</ul></a>`; };
+  const P = (window.PANS || []).filter(p => p.menu && p.menu.length);
+  const live = P.filter(p => p.state !== '완결'), arc = P.filter(p => p.state === '완결');
+  const m = document.getElementById('live');
+  m.style.setProperty('--n', Math.max(1, Math.min(live.length, 3)));
+  m.innerHTML = live.map(card).join('');
+  if (arc.length) { document.getElementById('arcl').innerHTML = arc.map(card).join(''); document.getElementById('arc').hidden = false; }
 })();
 </script>
 </body>
