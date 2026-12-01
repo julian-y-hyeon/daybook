@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>신문</title>
+<title>The Norden Times</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=UnifrakturMaguntia&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/news.css">
 </head>
 <body>
 <div class="wrap">
- <header class="top">
-  <div class="brand">노르덴 뉴스</div>
-  <nav class="tabs" id="tabs" aria-label="날짜"></nav>
+ <header class="mast">
+  <a class="ic" href="home.html" aria-label="처음으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.2"/></svg></a>
+  <h1><a href="#" id="masta">The Norden Times</a></h1>
+  <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.6" fill="currentColor"/><path d="M3.5 22c0-4.8 3.8-8 8.5-8s8.5 3.2 8.5 8z" fill="currentColor"/></svg></span>
  </header>
+ <div class="band"><b id="date"></b><div class="pick"><button type="button" id="pickb" aria-expanded="false" aria-controls="pickl">지난 지면</button><ul id="pickl" hidden></ul></div></div>
  <main id="feed"></main>
  <article id="view" hidden></article>
  <p class="st" id="st" aria-live="polite"></p>

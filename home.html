@@ -6,72 +6,99 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Daybook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- KoPubWorld 바탕·돋움: 한국출판인회의 무료 글꼴, npm font-kopubworld를 jsDelivr로 -->
+<link href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/batang.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0.3/css/dotum.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f4f3f0;--ink:#16181c;--mute:#5d636e;--line:#e3e5ea}
-@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2e35}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Sans KR',-apple-system,system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px max(4vw,16px)}
-header b{font-size:18px}
-header button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);font:600 14px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
-main{flex:1;display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:16px;padding:8px max(4vw,16px) max(6vh,24px);max-width:1100px;width:100%;margin:0 auto;align-content:center}
-.w{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:min(62vh,520px);padding:28px;border-radius:22px;text-decoration:none;overflow:hidden;transition:transform .2s}
-.w:hover{transform:translateY(-3px)}
-.w svg{position:absolute;top:28px;left:28px;width:64px;height:64px}
-.w h2{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.05}
-.w p{margin:0;font-size:15px;opacity:.8}
-.w ul{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
-.w li{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px}
-.mo{background:#fff;color:#16181c;border:1px solid var(--line)}
-.mo h2{font-weight:700}
-.mo li{background:#eef3ff;color:#0a4fd8}
-@media (prefers-color-scheme:dark){.mo{background:#1a1d22;color:#eceef2}.mo li{background:#1f2a44;color:#a9c4ff}}
-.fa{background:radial-gradient(120% 80% at 90% 0%,#5a2b50,transparent 60%),#24131f;color:#efe9f2}
-.fa h2{font-family:'Gowun Batang',serif;font-weight:700}
-.fa li{background:rgba(255,122,89,.16);color:#ffb19c}
-.ha{background:radial-gradient(120% 80% at 90% 0%,#5a1f24,transparent 60%),#1b1416;color:#f3e9e8}
-.ha h2{font-weight:700;letter-spacing:.02em}
-.ha li{background:rgba(255,92,92,.16);color:#ffb3ad}
-.arc{max-width:1100px;width:100%;margin:0 auto;padding:0 max(4vw,16px) max(6vh,24px)}
-.arc h3{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--mute)}
-.arc div{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.arc .w{min-height:150px;padding:72px 20px 20px;border-radius:16px;gap:6px}
-.arc .w svg{top:20px;left:20px;width:40px;height:40px}
-.arc .w h2{font-size:28px}
-.arc .w .done{position:absolute;top:20px;right:20px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid currentColor;opacity:.7}
-.w:focus-visible,header button:focus-visible{outline:3px solid #7aa7ff;outline-offset:3px}
-@media(max-width:640px){main{grid-template-columns:minmax(0,1fr);align-content:start}.w{min-height:240px;padding:22px}.w svg{top:22px;left:22px;width:52px;height:52px}}
-@media (prefers-reduced-motion:reduce){.w{transition:none}.w:hover{transform:none}}
+:root{color-scheme:light dark;--bg:#f1f1f0;--ink:#111;--red:#e0261b;--mute:#8a8a8a;--rule:#111;
+  --sa:'KoPubWorld Dotum','IBM Plex Sans KR',-apple-system,system-ui,sans-serif;--se:'KoPubWorld Batang','Noto Serif KR',Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--ink:#ececec;--red:#ff4a3d;--mute:#7c7c7c;--rule:#ececec}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sa);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* 머리: 고딕 Day + 명조 BOOK, 첫 O는 속이 빈 검은 원 */
+.head{padding:clamp(28px,4vw,48px) 16px 0;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:.22em;margin:0;font-size:clamp(46px,11vw,120px);line-height:1;white-space:nowrap}
+.logo .sa{font:700 1em/1 var(--sa);letter-spacing:-.045em}
+.logo .se{font:400 1em/1 var(--se);letter-spacing:.02em}
+.logo .o{display:inline-block;width:.78em;height:.78em;border-radius:50%;background:var(--ink);position:relative;vertical-align:-.02em;margin-right:.02em}
+.logo .o::after{content:'';position:absolute;inset:26%;border-radius:50%;background:var(--bg);box-shadow:0 0 0 .055em var(--ink) inset}
+.intro{max-width:24em;margin:clamp(56px,9vh,110px) auto clamp(28px,4vh,40px);font:500 clamp(18px,2vw,22px)/1.35 var(--sa);letter-spacing:-.01em;word-break:keep-all}
+
+/* 회차 */
+.ep{display:block;border-top:1px solid var(--rule);padding:clamp(28px,4vh,44px) 16px clamp(30px,4.4vh,48px);text-align:center}
+.era{margin:0;font:400 clamp(20px,2.2vw,26px)/1.2 var(--se);letter-spacing:-.02em}
+.nm{display:inline-block;margin:6px 0 0;font:500 clamp(54px,9vw,96px)/1.08 var(--se);letter-spacing:-.045em}
+.nm:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+/* 메뉴: 메뉴마다 네모 테두리 */
+.mn{display:flex;flex-wrap:wrap;justify-content:center;gap:0;max-width:34em;margin:clamp(18px,2.4vh,24px) auto 0;padding:0;list-style:none}
+/* 메뉴 사이를 세로 막대로 가른다. 누르는 자리는 높이 44px로 넉넉히 */
+.mn a{display:inline-flex;align-items:center;min-height:44px}
+.mn li{display:flex;align-items:center}
+.mn li+li::before{content:'|';padding:0 .55em;font:300 clamp(20px,2vw,24px)/1 var(--sa);color:var(--mute)}
+.mn a span{display:block;font:500 clamp(20px,2vw,24px)/1.1 var(--sa)}
+.mn a:hover span,.mn a:focus-visible span{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em}
+.st{margin:clamp(18px,2.6vh,26px) 0 0;font:500 clamp(20px,2vw,24px)/1 var(--sa)}
+.ep.done .st{color:var(--mute)}
+/* 진행 중: 빨간 On Air, 앞의 점이 천천히 깜박인다 */
+.air{display:inline-flex;align-items:center;gap:.4em;color:var(--red);font-family:'Inter',var(--sa);font-weight:600;letter-spacing:-.03em}
+.air::before{content:'';margin-right:.06em;width:.42em;height:.42em;border-radius:50%;background:currentColor;animation:air 1.6s ease-in-out infinite}
+@keyframes air{50%{opacity:.25}}
+/* 완결: 불 꺼진 ON AIR. 회색, 점은 깜박이지 않고 속이 빈 동그라미 */
+.air.off{color:var(--mute)}
+.air.off::before{animation:none;background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+@media (prefers-reduced-motion:reduce){.air::before{animation:none}}
+.lab{display:block;width:100%;min-height:52px;border-top:1px solid var(--rule);padding:14px 16px;text-align:center;font:600 13px/1 var(--sa);letter-spacing:.2em;color:var(--mute)}
+.lab:hover,.lab[aria-expanded="true"]{color:var(--ink)}
+.lab b{display:inline-block;width:1em;font-weight:600;letter-spacing:0}
+/* 보관함 펼치기: 높이를 부드럽게 */
+.arc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.arc>div{overflow:hidden}
+.arc.on{grid-template-rows:1fr}
+@media (prefers-reduced-motion:reduce){.arc{transition:none}}
+.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--rule);padding:8px 16px 24px;font:500 15px var(--sa);color:var(--mute)}
+.foot button{min-height:44px}
+.foot button:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
 </head>
 <body>
-<header><b>Daybook</b><button type="button" id="out">로그아웃</button></header>
-<main id="live"></main>
-<section class="arc" id="arc" aria-labelledby="arch" hidden><h3 id="arch">보관함 · 완결된 판</h3><div id="arcl"></div></section>
+<header class="head">
+  <h1 class="logo" aria-label="Daybook"><span class="sa">Day</span><span class="se">B<span class="o"></span>OK</span></h1>
+  <p class="intro">레이너 볼프하임과 율리안 올리발렌의 하루를 모아두는 곳</p>
+</header>
+<main id="list"></main>
+<footer class="foot"><span id="today"></span><button type="button" id="out">로그아웃</button></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/common.js"></script>
 <script>
 (async () => {
-  await DB.requireLogin();
-  document.getElementById('out').addEventListener('click', DB.logout);
-  // 판 목록(config.js PANS)에서 카드를 그린다. 진행은 위, 완결은 보관함
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ICON = {
-    city: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 58h52"/><path d="M12 58V26h14v32M26 58V10h16v48M42 58V32h10v26"/><path d="M31 18h6M31 26h6M31 34h6M31 42h6M16 34h6M16 42h6M46 40h2M46 48h2"/></g></svg>',
-    moon: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M40 8a24 24 0 1 0 16 40A20 20 0 0 1 40 8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 14v6M47 17h6" stroke="currentColor" stroke-width="2"/></svg>',
-    thorn: '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 56V22"/><path d="M32 22c-8 0-14-6-14-14 8 0 14 6 14 14zM32 22c8 0 14-6 14-14-8 0-14 6-14 14z"/><path d="M32 34l-7-4M32 44l7-4"/></g></svg>'
-  };
-  const LOOK = { fantasy: ['fa', 'moon'], modern: ['mo', 'city'], hate: ['ha', 'thorn'] };
-  const card = p => { const [c, i] = LOOK[p.id] || ['mo', 'city'], done = p.state === '완결';
-    return `<a class="w ${c}" href="${esc(p.menu[0] ? p.menu[0][0] : 'home.html')}">${ICON[i]}${done ? '<span class="done">완결</span>' : ''}<h2>${esc(p.name)}</h2><p>${esc(p.sub)}</p><ul>${p.menu.map(m => `<li>${esc(m[2])}</li>`).join('')}</ul></a>`; };
-  const P = (window.PANS || []).filter(p => p.menu && p.menu.length);
-  const live = P.filter(p => p.state !== '완결'), arc = P.filter(p => p.state === '완결');
-  const m = document.getElementById('live');
-  m.style.setProperty('--n', Math.max(1, Math.min(live.length, 3)));
-  m.innerHTML = live.map(card).join('');
-  if (arc.length) { document.getElementById('arcl').innerHTML = arc.map(card).join(''); document.getElementById('arc').hidden = false; }
+await DB.requireLogin();
+document.getElementById('out').addEventListener('click', DB.logout);
+// 판 목록(config.js PANS)을 회차처럼 그린다. 진행 판은 위, 완결 판은 '보관함'을 눌러야 펼쳐진다
+const PANS = (window.PANS || []).filter(p => p.menu && p.menu.length);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const live = PANS.filter(p => p.state !== '완결'), arc = PANS.filter(p => p.state === '완결');
+const ep = p => `<article class="ep${p.state === '완결' ? ' done' : ''}">
+  <p class="era">${esc(p.sub)}</p>
+  <a class="nm" href="${esc(p.menu[0][0])}">${esc(p.name)}</a>
+  <ul class="mn">${p.menu.map(m => `<li><a href="${esc(m[0])}"><span>${esc(m[2])}</span></a></li>`).join('')}</ul>
+  <p class="st">${p.state === '완결' ? '<span class="air off" aria-label="완결">ON AIR</span>' : '<span class="air">ON AIR</span>'}</p></article>`;
+document.getElementById('list').innerHTML =
+  live.map(ep).join('') +
+  (arc.length ? `<button type="button" class="lab" id="arcb" aria-expanded="false" aria-controls="arc">보관함 <b>+</b></button>
+  <section class="arc" id="arc" aria-label="보관함"><div inert>${arc.map(ep).join('')}</div></section>` : '');
+// 완결 판은 보관함을 누를 때만 펼친다
+const ab = document.getElementById('arcb');
+if (ab) ab.addEventListener('click', () => { const box = document.getElementById('arc'), on = !box.classList.contains('on');
+  box.classList.toggle('on', on); box.firstElementChild.inert = !on; ab.setAttribute('aria-expanded', String(on)); ab.querySelector('b').textContent = on ? '−' : '+';
+  if (on) setTimeout(() => ab.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 120); });
+const t = new Date(Date.now() + 9 * 3600e3);
+document.getElementById('today').textContent = `${t.getUTCFullYear()}. ${t.getUTCMonth() + 1}. ${t.getUTCDate()}.`;
 })();
 </script>
 </body>
