@@ -115,8 +115,9 @@ function wave(seed) {
  return `<svg class="wv" viewBox="0 0 240 28" preserveAspectRatio="none" fill="currentColor">${out}</svg>`;
 }
 function renderRec(k) {
- const r = P.rec[k], nm = nmOf();
+ const r = P.rec[k];
  const own = calls().find(x => String(recOf(x.c)) === String(k));
+ const nm = (own && own.c.n) || nmOf();
  $('#rcback').href = own ? `#call-${encodeURIComponent(own.c.id)}` : '#calls';
  $('#rcbackt').textContent = own ? '통화 정보' : '최근 기록';
  let prev = null;
