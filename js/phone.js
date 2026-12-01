@@ -149,7 +149,7 @@ const show = () => {
  if (v === 'm') toEnd();
 };
 function renderAll() { $('#clock').textContent = P.status || '';
- const nm = nmOf(); $('#nm').textContent = nm; $('#nmav').innerHTML = avHtml(nm); renderChat(); renderLog(); show(); }
+ const nm = nmOf(); $('#nm').textContent = nm; $('#nmav').innerHTML = avHtml(nm); renderChat(); renderLog(); show(); $('.phone').style.visibility = ''; }
 addEventListener('hashchange', show);
 addEventListener('load', toEnd);
 renderAll();
