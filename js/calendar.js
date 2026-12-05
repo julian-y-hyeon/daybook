@@ -168,7 +168,7 @@ function applyLtm(o,all){
 }
 
 /* GitHub 커넥터로 최근기억 직접 읽기 (읽기만 함) */
-const GH={files:[['fantasy','story/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_고정기억.md','sun'],['hate','story-hate/memory/레이너_최근기억.md','board'],['hate','story-hate/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
+const GH={files:[['fantasy','story/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
 const goneN=()=>CALW.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);

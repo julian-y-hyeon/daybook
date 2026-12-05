@@ -14,8 +14,8 @@ window.DAYBOOK = {
 window.PANS = [
   { id: 'fantasy', name: '서약', sub: '제국력 1123년', state: '진행',
     menu: [['calendar.html#fantasy', 'cal', '캘린더'], ['letters.html?p=fantasy', 'letter', '편지']] },
-  { id: 'hate', name: '가시', sub: '2026년', state: '진행',
-    menu: [['calendar.html#hate', 'cal', '캘린더'], ['phone.html?p=hate#messages', 'msg', '문자'], ['phone.html?p=hate#calls', 'call', '전화'], ['news.html?p=hate', 'news', '기사']] },
+  { id: 'hate', name: '가시', sub: '2026년', state: '완결',
+    menu: [['phone.html?p=hate#messages', 'msg', '문자'], ['phone.html?p=hate#calls', 'call', '전화'], ['news.html?p=hate', 'news', '기사']] },
   { id: 'modern', name: '혼담', sub: '2026년', state: '완결',
     menu: [['ending.html?p=modern', 'end', '엔딩'], ['phone.html?p=modern#messages', 'msg', '문자'], ['phone.html?p=modern#calls', 'call', '전화'], ['news.html?p=modern', 'news', '기사']] }
 ];
