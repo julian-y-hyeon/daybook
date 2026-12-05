@@ -168,7 +168,7 @@ function applyLtm(o,all){
 }
 
 /* GitHub 커넥터로 최근기억 직접 읽기 (읽기만 함) */
-const GH={files:[['modern','story-modern/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_최근기억.md','board'],['modern','story-modern/memory/레이너_고정기억.md','sun'],['fantasy','story/memory/레이너_고정기억.md','sun'],['hate','story-hate/memory/레이너_최근기억.md','board'],['hate','story-hate/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
+const GH={files:[['modern','story-history/modern_first/memory/레이너_최근기억.md','board'],['fantasy','story/memory/레이너_최근기억.md','board'],['modern','story-history/modern_first/memory/레이너_고정기억.md','sun'],['fantasy','story/memory/레이너_고정기억.md','sun'],['hate','story-hate/memory/레이너_최근기억.md','board'],['hate','story-hate/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
 const goneN=()=>CALW.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
@@ -262,7 +262,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <label>메모<textarea name="note" rows="3"></textarea></label><p class="err" id="ederr"></p>
 <div class="acts"><button type="button" class="btn danger" id="del">삭제</button><span class="sp"></span><button type="button" class="btn" id="cancel">취소</button><button class="btn pri" type="submit">저장</button></div></form></dialog>
 <dialog id="sd"><form id="sdf"><h3>설정·최근기억</h3>
-<fieldset><legend>붙여넣기</legend><p class="hint">장기기억 계획은 저장소 <b>studio/daybook/calendar.md</b>에서 알아서 읽어 와요. 급할 때만 <b>[볼프하임 캘린더 업데이트]</b> 블록을 붙여 넣으세요(그 블록에 있는 세계의 장기기억 항목만 바뀌고, 다음에 calendar.md가 바뀌면 그 내용으로 다시 맞춰져요). 평소에는 페이지를 열 때 GitHub에서 알아서 읽어 와요(Edge Function을 거쳐 읽기만 해요). GitHub를 못 읽을 때만 이걸 쓰세요. 저장소의 <b>story/memory/레이너_최근기억.md</b>(판타지), <b>story-hate/memory/레이너_최근기억.md</b>(hate), <b>story-modern/memory/레이너_최근기억.md</b>(현대)의 상태판을 붙여 넣으세요. 날짜를 보고 판타지인지 알아서 고르고, 현대 날짜면 지금 보고 있는 판(현대·hate)에 넣으며, 지금 날짜·위치·다가오는 일정을 바꿔요. 전에 최근기억에서 가져온 일정은 새 것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.</p>
+<fieldset><legend>붙여넣기</legend><p class="hint">장기기억 계획은 저장소 <b>studio/daybook/calendar.md</b>에서 알아서 읽어 와요. 급할 때만 <b>[볼프하임 캘린더 업데이트]</b> 블록을 붙여 넣으세요(그 블록에 있는 세계의 장기기억 항목만 바뀌고, 다음에 calendar.md가 바뀌면 그 내용으로 다시 맞춰져요). 평소에는 페이지를 열 때 GitHub에서 알아서 읽어 와요(Edge Function을 거쳐 읽기만 해요). GitHub를 못 읽을 때만 이걸 쓰세요. 저장소의 <b>story/memory/레이너_최근기억.md</b>(판타지), <b>story-hate/memory/레이너_최근기억.md</b>(hate), <b>story-history/modern_first/memory/레이너_최근기억.md</b>(현대)의 상태판을 붙여 넣으세요. 날짜를 보고 판타지인지 알아서 고르고, 현대 날짜면 지금 보고 있는 판(현대·hate)에 넣으며, 지금 날짜·위치·다가오는 일정을 바꿔요. 전에 최근기억에서 가져온 일정은 새 것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.</p>
 <textarea id="mem" rows="5" spellcheck="false" aria-label="최근기억 붙여넣기" placeholder="- 현재 스토리 날짜·시각: …&#10;- 다가오는 일정: …"></textarea>
 <div class="acts" style="margin-top:8px"><button type="button" class="btn pri" id="memgo">반영하기</button><span class="hint" id="memm" style="margin:0"></span></div></fieldset>
 <fieldset><legend>현대</legend><div class="two"><label>지금 이야기 날짜<input type="date" name="mDate" required></label><label>시각<input name="mTime" placeholder="20:55"></label></div><label>위치·시간대<input name="mWhere"></label></fieldset>
