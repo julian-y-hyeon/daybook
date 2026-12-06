@@ -46,7 +46,7 @@
   }
 
   // 메뉴 판: 화면마다 원래 있는 버튼([data-dbmenu])을 누르면 아래에서 올라온다.
-  // 문자는 '‹', 전화는 '편집', 신문은 줄 세 개. 그런 버튼이 없는 화면(캘린더·편지·엔딩)은 구석에 '+목차'를 띄운다.
+  // 문자는 '‹', 전화는 '편집', 신문은 줄 세 개. 그런 버튼이 없는 화면(캘린더·편지·엔딩·호감도)은 구석에 '+목차'를 띄운다.
   const NAV_CSS = `.dbtog{position:fixed;top:12px;right:clamp(14px,2vw,32px);z-index:60;min-height:44px;padding:0 4px;border:0;background:none;cursor:pointer;
   font:600 17px/1 'IBM Plex Sans KR',-apple-system,system-ui,sans-serif;color:rgba(255,255,255,.8);mix-blend-mode:difference}
 .dbtog:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -72,7 +72,7 @@
   const PANS = window.PANS || [];
   const panOf = id => PANS.find(x => x.id === id);
   // 지금 판: 캘린더는 주소 끝 #판, 나머지는 ?p=판. 없으면 그 화면의 옛 기본 판.
-  const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern' };
+  const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern', 'heart.html': 'campus' };
   function pan() {
     const file = location.pathname.split('/').pop() || '';
     if (file === 'calendar.html') { const h = location.hash.slice(1), c = PANS.filter(x => x.menu.some(m => m[1] === 'cal')); return c.some(x => x.id === h) ? h : (c[0] || {}).id; }
@@ -85,6 +85,7 @@
     const p = location.pathname, h = location.hash;
     if (p.endsWith('letters.html')) return 'letter';
     if (p.endsWith('ending.html')) return 'end';
+    if (p.endsWith('heart.html')) return h === '#album' ? 'album' : /^#log/.test(h) ? 'log' : 'love';
     if (p.endsWith('news.html')) return 'news';
     if (p.endsWith('phone.html')) return /^#(calls|call-|rec-)/.test(h) ? 'call' : 'msg';
     return 'cal';

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko" style="visibility:hidden">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>호감도</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/heart.css">
+</head>
+<body>
+<div class="wrap">
+ <header class="top">
+  <p class="kick" id="kick"></p>
+  <nav class="tabs" aria-label="화면">
+   <a href="#love" data-v="love">호감도</a><a href="#album" data-v="album">앨범</a><a href="#log" data-v="log">선택 기록</a>
+  </nav>
+ </header>
+ <main>
+  <section id="v-love" class="view" aria-label="호감도"></section>
+  <section id="v-album" class="view" aria-label="앨범"></section>
+  <section id="v-log" class="view" aria-label="선택 기록"></section>
+ </main>
+ <p class="st" id="st" aria-live="polite"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/heart.js"></script>
+</body>
+</html>
