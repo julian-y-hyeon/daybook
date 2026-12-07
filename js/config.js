@@ -16,7 +16,7 @@ window.PANS = [
     menu: [['calendar.html#fantasy', 'cal', '캘린더'], ['letters.html?p=fantasy', 'letter', '편지']] },
   { id: 'divorce', name: '파경', sub: '2026년', state: '진행',
     menu: [['phone.html?p=divorce#messages', 'msg', '문자'], ['phone.html?p=divorce#calls', 'call', '전화'], ['news.html?p=divorce', 'news', '기사']] },
-  { id: 'campus', name: '캠퍼스', sub: '2027년 봄', state: '진행',
+  { id: 'campus', name: '캠퍼스', sub: '2027년 봄', state: '완결',
     menu: [['heart.html?p=campus', 'love', '호감도'], ['heart.html?p=campus#album', 'album', '앨범'], ['heart.html?p=campus#log', 'log', '선택 기록']] },
   { id: 'omega', name: '위장', sub: '2027년 겨울', state: '완결',
     menu: [['heart.html?p=omega', 'love', '호감도'], ['heart.html?p=omega#album', 'album', '앨범'], ['heart.html?p=omega#log', 'log', '선택 기록']] },
