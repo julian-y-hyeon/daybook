@@ -1,5 +1,5 @@
 /*
-캠퍼스 판: 미연시풍. 호감도(하트 게이지와 그래프), 앨범(특별 장면 여섯 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
+선택지 판(캠퍼스·오메가): 미연시풍. 호감도(하트 게이지와 그래프), 앨범(특별 장면 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
 분홍 하트, 반투명 대사창, 이름표. 밝은/어두운 모드를 따른다.
 */
 :root{color-scheme:light dark;
@@ -57,6 +57,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .chart .dl{fill:var(--sub);font:11px 'IBM Plex Sans KR',sans-serif}
 .chart .ln{fill:none;stroke:var(--pink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .chart .mk{fill:var(--pink);stroke:var(--box);stroke-width:2}
+.chart .ln.rk{stroke:var(--dn);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
+.chart .mkr{fill:var(--dn);font-size:13px}
+.chart h2 .rk{margin-left:8px;font:500 12px 'IBM Plex Sans KR',sans-serif;color:var(--dn)}
 .chart .xh{stroke:var(--ink);stroke-width:1;opacity:.35}
 .chart .dot{fill:var(--pink);stroke:var(--box);stroke-width:2}
 .chart .sel{fill:var(--pink);opacity:.08}
