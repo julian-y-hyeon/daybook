@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="css/base.css">
 <style>
 /* Fantasy 메인: 검은 가죽 표지에 은박 장식. 제목은 카페24 클래식타입, 본문은 고운바탕.
-   가운데 큰 타원 메달은 레이너(늑대, 서약), 아래 작은 메달은 율리안(여우, 화로). 문장은 config.js의 emblem */
+   판마다 이름 · 부제 · 소개 · 메뉴를 줄 장식으로 나눠 늘어놓는다 */
 @font-face{font-family:'Cafe24Classictype';src:url('fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
 :root{color-scheme:dark;--bg:#0b0b0c;--s1:#e9ebee;--s2:#b9bdc4;--s3:#7d828b;--s4:#3a3d42;
   --cls:'Cafe24Classictype','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;
@@ -43,14 +43,8 @@ h1{margin:10px 0 0;font:clamp(48px,10vw,76px)/1.05 var(--cls);font-weight:normal
 .lede{margin:10px 0 0;font-size:14px;letter-spacing:.12em;color:var(--s3)}
 .orn{display:block;width:min(280px,80%);height:auto;margin:22px auto;color:var(--s3)}
 
-/* 메달: 타원 은박 테 안에 문장 */
-.medal{display:block;margin:0 auto;color:var(--s2);transition:color .2s,filter .2s}
-.medal svg{display:block;width:100%;height:auto}
-.medal:hover,.medal:focus-visible{color:var(--s1);filter:drop-shadow(0 0 10px rgba(233,235,238,.18))}
-.medal.big{width:min(300px,76%)}
-.medal.small{width:min(190px,52%)}
+.name a:hover,.name a:focus-visible{text-shadow:0 0 14px rgba(233,235,238,.3)}
 .name{margin:14px 0 0;font:34px/1.2 var(--cls);letter-spacing:.08em;color:var(--s1)}
-.medal.small+.name,.small-name{font-size:28px}
 .sub{margin:4px 0 0;font-size:13px;letter-spacing:.14em;color:var(--s3)}
 .desc{max-width:420px;margin:10px auto 0;font-size:15px;color:var(--s2)}
 .mn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;margin:14px 0 0;padding:0;list-style:none}
@@ -58,11 +52,10 @@ h1{margin:10px 0 0;font:clamp(48px,10vw,76px)/1.05 var(--cls);font-weight:normal
 .mn a{font-size:15px;letter-spacing:.08em;color:var(--s2);border-bottom:1px solid transparent}
 .mn a:hover,.mn a:focus-visible{color:var(--s1);border-bottom-color:var(--s3)}
 .st{margin:24px 0 0;font-size:14px;color:var(--s3)}
-@media (prefers-reduced-motion:reduce){.medal{transition:none}}
 </style>
 </head>
 <body>
-<!-- 은박 그림: 귀 장식 · 줄 장식 · 늑대 · 여우 -->
+<!-- 은박 그림: 귀 장식 · 줄 장식 -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
   <symbol id="corner" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
@@ -76,37 +69,6 @@ h1{margin:10px 0 0;font:clamp(48px,10vw,76px)/1.05 var(--cls);font-weight:normal
   <symbol id="orn" viewBox="0 0 280 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
    <path d="M4 12h96M180 12h96"/><path d="M140 3l9 9-9 9-9-9z" fill="currentColor" fill-opacity=".35"/>
    <path d="M131 12c-8 0-10-8-18-8c-6 0-7 7-2 7M149 12c8 0 10-8 18-8c6 0 7 7 2 7M131 12c-8 0-10 8-18 8c-6 0-7-7-2-7M149 12c8 0 10 8 18 8c6 0 7-7 2-7"/>
-  </symbol>
-  <!-- 늑대(레이너): 앞을 보는 얼굴, 왼쪽 반을 그리고 오른쪽은 뒤집어 쓴다 -->
-  <g id="wolfHalf" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M82 64L56 16 40 72"/><path d="M60 30l12 30M58 44l6 12"/>
-   <path d="M40 72c-6 12-10 24-8 34l-8 8 14 6-8 10 16 4-4 10 16 6 2 12 16 4 6 12 18 6"/>
-   <path d="M82 64c6-4 12-6 18-6"/>
-   <path d="M64 98q12-10 24 2q-12 4-24-2z" fill="currentColor" fill-opacity=".9"/>
-   <path d="M88 104c2 16 4 28 6 40"/>
-   <path d="M70 120l-8 6M66 132l-8 4M74 140l-6 6M76 76l6 10M88 70l2 10M50 92l-8 2M52 104l-10 4"/>
-  </g>
-  <symbol id="wolf" viewBox="0 0 200 200">
-   <use href="#wolfHalf"/><use href="#wolfHalf" transform="translate(200 0) scale(-1 1)"/>
-   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M90 146q10-6 20 0q-4 10-10 12q-6-2-10-12z" fill="currentColor"/>
-    <path d="M100 158v8M100 166q-8 6-14 2M100 166q8 6 14 2M100 66v18M94 70l-2 8M106 70l2 8"/>
-   </g>
-  </symbol>
-  <!-- 여우(율리안): 큰 귀, 좁은 주둥이, 볼 털 -->
-  <g id="foxHalf" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-   <path d="M84 66L48 8 36 76"/><path d="M54 24l16 38M52 40l8 18"/>
-   <path d="M36 76c-8 16-14 28-12 36l16 6-14 8 24 8c16 16 34 34 50 48"/>
-   <path d="M84 66c6-4 12-6 16-6"/>
-   <path d="M62 104q12-12 26-6q-12 8-26 6z" fill="currentColor" fill-opacity=".9"/>
-   <path d="M88 104c4 24 6 46 8 66"/><path d="M50 134c12-2 26 6 40 22"/>
-   <path d="M44 96l-8 2M46 108l-10 2M70 74l4 8"/>
-  </g>
-  <symbol id="fox" viewBox="0 0 200 200">
-   <use href="#foxHalf"/><use href="#foxHalf" transform="translate(200 0) scale(-1 1)"/>
-   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M93 170q7-4 14 0q-3 7-7 8q-4-1-7-8z" fill="currentColor"/><path d="M100 66v14"/>
-   </g>
   </symbol>
  </defs>
 </svg>
@@ -133,18 +95,10 @@ const G = (window.GROUPS || []).find(g => g.id === 'fantasy') || { name: 'Fantas
 const bar = document.createElement('header'); bar.className = 'dbbar';
 bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">로그아웃</button></div>`;
 document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
-// 판: 늑대(레이너) 판이 큰 메달로 먼저, 여우(율리안) 판이 작은 메달로 다음
-const L = (window.PANS || []).filter(p => p.group === 'fantasy' && p.menu && p.menu.length)
-  .sort((a, b) => (a.emblem === 'wolf' ? 0 : 1) - (b.emblem === 'wolf' ? 0 : 1));
-// 타원 메달: 두 겹 테 · 구슬 테 · 위 장식, 가운데 문장
-const medal = (em, big) => `<svg viewBox="0 0 300 392" role="img" aria-label="${em === 'fox' ? '여우' : '늑대'}"><g fill="none" stroke="currentColor" stroke-linecap="round">
-  <ellipse cx="150" cy="196" rx="128" ry="166" stroke-width="2"/><ellipse cx="150" cy="196" rx="118" ry="156" stroke-dasharray="1 6" stroke-width="2.4"/><ellipse cx="150" cy="196" rx="110" ry="148" stroke-width="1"/>
-  <path d="M150 8l8 14-8 8-8-8z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/><path d="M142 22c-14 2-22-8-34-2M158 22c14 2 22-8 34-2" stroke-width="1.4"/>
-  <path d="M150 384l6-10M150 384l-6-10M120 368c10 6 20 6 30 6s20 0 30-6" stroke-width="1.4"/></g>
-  <use href="#${em === 'fox' ? 'fox' : 'wolf'}" x="${big ? 40 : 50}" y="${big ? 86 : 96}" width="${big ? 220 : 200}" height="${big ? 220 : 200}"/></svg>`;
+// 판: 레이너 판(서약)이 먼저, 율리안 판(화로)이 다음. 판 이름을 누르면 그 판 첫 화면으로
+const L = (window.PANS || []).filter(p => p.group === 'fantasy' && p.menu && p.menu.length);
 document.getElementById('pans').innerHTML = L.map((p, i) => `${i ? '<svg class="orn" viewBox="0 0 280 24" aria-hidden="true"><use href="#orn"/></svg>' : ''}
- <section aria-label="${esc(p.name)}"><a class="medal ${i ? 'small' : 'big'}" href="${esc(p.menu[0][0])}">${medal(p.emblem, !i)}</a>
- <h2 class="name">${esc(p.name)}</h2><p class="sub">${esc(p.sub)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
+ <section aria-label="${esc(p.name)}"><h2 class="name"><a href="${esc(p.menu[0][0])}">${esc(p.name)}</a></h2><p class="sub">${esc(p.sub)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
  <ul class="mn">${p.menu.map(m => `<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></section>`).join('');
 })();
 </script>
