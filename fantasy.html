@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko" style="visibility:hidden">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Fantasy · Daybook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/cafe24classictype.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<style>
+/* Fantasy 메인: 검은 가죽 표지에 은박 장식. 제목은 카페24 클래식타입, 본문은 고운바탕.
+   가운데 큰 타원 메달은 레이너(늑대, 서약), 아래 작은 메달은 율리안(여우, 화로). 문장은 config.js의 emblem */
+@font-face{font-family:'Cafe24Classictype';src:url('fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#0b0b0c;--s1:#e9ebee;--s2:#b9bdc4;--s3:#7d828b;--s4:#3a3d42;
+  --cls:'Cafe24Classictype','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--s2);font:16px/1.7 var(--ser);background-image:var(--grain);word-break:keep-all}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:1px solid var(--s1);outline-offset:4px}
+/* 위 막대 */
+.dbbar{background:rgba(11,11,12,.9);border-bottom:1px solid var(--s4)}
+.dbbar .home,.dbbar .pan{color:var(--s2);font-family:var(--cls);font-weight:normal}
+.dbbar .pan::before{color:var(--s4)}
+.dbbar .out{color:var(--s3);font-family:var(--ser)}
+.dbbar .out:hover{color:var(--s1)}
+
+/* 표지 한 장: 두 겹 테, 안쪽 구슬 테, 네 귀 장식 */
+.cover{position:relative;max-width:720px;margin:34px auto 56px;padding:76px clamp(26px,7vw,84px) clamp(96px,16vw,130px);text-align:center;
+  background:var(--grain),radial-gradient(ellipse at 50% 40%,#1a1b1d 0%,#0f0f10 70%,#080809 100%);
+  border:1px solid var(--s3);outline:1px solid var(--s4);outline-offset:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cover::before{content:'';position:absolute;inset:16px;border:1px solid var(--s3);pointer-events:none}
+.cover::after{content:'';position:absolute;inset:22px;border:2px dotted var(--s4);pointer-events:none}
+.corner{position:absolute;width:clamp(70px,14vw,110px);height:auto;color:var(--s2);pointer-events:none}
+.corner.tl{top:26px;left:26px}.corner.tr{top:26px;right:26px;transform:scaleX(-1)}
+.corner.bl{bottom:26px;left:26px;transform:scaleY(-1)}.corner.br{bottom:26px;right:26px;transform:scale(-1,-1)}
+
+@media (max-width:760px){.cover{margin:22px 12px 40px}}
+.kick{margin:0;font-size:13px;letter-spacing:.35em;color:var(--s3)}
+h1{margin:10px 0 0;font:clamp(48px,10vw,76px)/1.05 var(--cls);font-weight:normal;letter-spacing:.06em;color:var(--s1);text-shadow:0 1px 0 #000,0 0 18px rgba(233,235,238,.12)}
+.lede{margin:10px 0 0;font-size:14px;letter-spacing:.12em;color:var(--s3)}
+.orn{display:block;width:min(280px,80%);height:auto;margin:22px auto;color:var(--s3)}
+
+/* 메달: 타원 은박 테 안에 문장 */
+.medal{display:block;margin:0 auto;color:var(--s2);transition:color .2s,filter .2s}
+.medal svg{display:block;width:100%;height:auto}
+.medal:hover,.medal:focus-visible{color:var(--s1);filter:drop-shadow(0 0 10px rgba(233,235,238,.18))}
+.medal.big{width:min(300px,76%)}
+.medal.small{width:min(190px,52%)}
+.name{margin:14px 0 0;font:34px/1.2 var(--cls);letter-spacing:.08em;color:var(--s1)}
+.medal.small+.name,.small-name{font-size:28px}
+.sub{margin:4px 0 0;font-size:13px;letter-spacing:.14em;color:var(--s3)}
+.desc{max-width:420px;margin:10px auto 0;font-size:15px;color:var(--s2)}
+.mn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;margin:14px 0 0;padding:0;list-style:none}
+.mn li+li::before{content:'◆';margin:0 12px;font-size:8px;vertical-align:3px;color:var(--s4)}
+.mn a{font-size:15px;letter-spacing:.08em;color:var(--s2);border-bottom:1px solid transparent}
+.mn a:hover,.mn a:focus-visible{color:var(--s1);border-bottom-color:var(--s3)}
+.st{margin:24px 0 0;font-size:14px;color:var(--s3)}
+@media (prefers-reduced-motion:reduce){.medal{transition:none}}
+</style>
+</head>
+<body>
+<!-- 은박 그림: 귀 장식 · 줄 장식 · 늑대 · 여우 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="corner" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+   <path d="M4 118V4h114"/><path d="M12 118V12h106" stroke-width=".8"/>
+   <path d="M12 12q22 4 28 28q-22-6-28-28z" fill="currentColor" fill-opacity=".25"/>
+   <path d="M20 66c14 0 16-22 32-22c12 0 12 14 3 15c-7 1-8-8-2-9"/>
+   <path d="M66 20c0 14-22 16-22 32c0 12 14 12 15 3c1-7-8-8-9-2"/>
+   <path d="M20 84c8 0 10-8 6-11M84 20c0 8-8 10-11 6"/>
+   <circle cx="30" cy="30" r="2.4" fill="currentColor"/><circle cx="92" cy="12" r="1.6" fill="currentColor"/><circle cx="104" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="92" r="1.6" fill="currentColor"/><circle cx="12" cy="104" r="1.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="orn" viewBox="0 0 280 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+   <path d="M4 12h96M180 12h96"/><path d="M140 3l9 9-9 9-9-9z" fill="currentColor" fill-opacity=".35"/>
+   <path d="M131 12c-8 0-10-8-18-8c-6 0-7 7-2 7M149 12c8 0 10-8 18-8c6 0 7 7 2 7M131 12c-8 0-10 8-18 8c-6 0-7-7-2-7M149 12c8 0 10 8 18 8c6 0 7-7 2-7"/>
+  </symbol>
+  <!-- 늑대(레이너): 앞을 보는 얼굴, 왼쪽 반을 그리고 오른쪽은 뒤집어 쓴다 -->
+  <g id="wolfHalf" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M82 64L56 16 40 72"/><path d="M60 30l12 30M58 44l6 12"/>
+   <path d="M40 72c-6 12-10 24-8 34l-8 8 14 6-8 10 16 4-4 10 16 6 2 12 16 4 6 12 18 6"/>
+   <path d="M82 64c6-4 12-6 18-6"/>
+   <path d="M64 98q12-10 24 2q-12 4-24-2z" fill="currentColor" fill-opacity=".9"/>
+   <path d="M88 104c2 16 4 28 6 40"/>
+   <path d="M70 120l-8 6M66 132l-8 4M74 140l-6 6M76 76l6 10M88 70l2 10M50 92l-8 2M52 104l-10 4"/>
+  </g>
+  <symbol id="wolf" viewBox="0 0 200 200">
+   <use href="#wolfHalf"/><use href="#wolfHalf" transform="translate(200 0) scale(-1 1)"/>
+   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 146q10-6 20 0q-4 10-10 12q-6-2-10-12z" fill="currentColor"/>
+    <path d="M100 158v8M100 166q-8 6-14 2M100 166q8 6 14 2M100 66v18M94 70l-2 8M106 70l2 8"/>
+   </g>
+  </symbol>
+  <!-- 여우(율리안): 큰 귀, 좁은 주둥이, 볼 털 -->
+  <g id="foxHalf" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M84 66L48 8 36 76"/><path d="M54 24l16 38M52 40l8 18"/>
+   <path d="M36 76c-8 16-14 28-12 36l16 6-14 8 24 8c16 16 34 34 50 48"/>
+   <path d="M84 66c6-4 12-6 16-6"/>
+   <path d="M62 104q12-12 26-6q-12 8-26 6z" fill="currentColor" fill-opacity=".9"/>
+   <path d="M88 104c4 24 6 46 8 66"/><path d="M50 134c12-2 26 6 40 22"/>
+   <path d="M44 96l-8 2M46 108l-10 2M70 74l4 8"/>
+  </g>
+  <symbol id="fox" viewBox="0 0 200 200">
+   <use href="#foxHalf"/><use href="#foxHalf" transform="translate(200 0) scale(-1 1)"/>
+   <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M93 170q7-4 14 0q-3 7-7 8q-4-1-7-8z" fill="currentColor"/><path d="M100 66v14"/>
+   </g>
+  </symbol>
+ </defs>
+</svg>
+<div class="cover" id="cover">
+ <svg class="corner tl" viewBox="0 0 120 120" aria-hidden="true"><use href="#corner"/></svg>
+ <svg class="corner tr" viewBox="0 0 120 120" aria-hidden="true"><use href="#corner"/></svg>
+ <svg class="corner bl" viewBox="0 0 120 120" aria-hidden="true"><use href="#corner"/></svg>
+ <svg class="corner br" viewBox="0 0 120 120" aria-hidden="true"><use href="#corner"/></svg>
+ <p class="kick">제국력 1123년 · 북부</p>
+ <h1>Fantasy</h1>
+ <p class="lede">레이너 볼프하임과 율리안 올리발렌</p>
+ <svg class="orn" viewBox="0 0 280 24" aria-hidden="true"><use href="#orn"/></svg>
+ <div id="pans"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(async () => {
+await DB.requireLogin();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = (window.GROUPS || []).find(g => g.id === 'fantasy') || { name: 'Fantasy' };
+// 위 막대: 처음으로 · 갈래 이름 · 로그아웃
+const bar = document.createElement('header'); bar.className = 'dbbar';
+bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">로그아웃</button></div>`;
+document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
+// 판: 늑대(레이너) 판이 큰 메달로 먼저, 여우(율리안) 판이 작은 메달로 다음
+const L = (window.PANS || []).filter(p => p.group === 'fantasy' && p.menu && p.menu.length)
+  .sort((a, b) => (a.emblem === 'wolf' ? 0 : 1) - (b.emblem === 'wolf' ? 0 : 1));
+// 타원 메달: 두 겹 테 · 구슬 테 · 위 장식, 가운데 문장
+const medal = (em, big) => `<svg viewBox="0 0 300 392" role="img" aria-label="${em === 'fox' ? '여우' : '늑대'}"><g fill="none" stroke="currentColor" stroke-linecap="round">
+  <ellipse cx="150" cy="196" rx="128" ry="166" stroke-width="2"/><ellipse cx="150" cy="196" rx="118" ry="156" stroke-dasharray="1 6" stroke-width="2.4"/><ellipse cx="150" cy="196" rx="110" ry="148" stroke-width="1"/>
+  <path d="M150 8l8 14-8 8-8-8z" fill="currentColor" fill-opacity=".4" stroke-width="1.4"/><path d="M142 22c-14 2-22-8-34-2M158 22c14 2 22-8 34-2" stroke-width="1.4"/>
+  <path d="M150 384l6-10M150 384l-6-10M120 368c10 6 20 6 30 6s20 0 30-6" stroke-width="1.4"/></g>
+  <use href="#${em === 'fox' ? 'fox' : 'wolf'}" x="${big ? 40 : 50}" y="${big ? 86 : 96}" width="${big ? 220 : 200}" height="${big ? 220 : 200}"/></svg>`;
+document.getElementById('pans').innerHTML = L.map((p, i) => `${i ? '<svg class="orn" viewBox="0 0 280 24" aria-hidden="true"><use href="#orn"/></svg>' : ''}
+ <section aria-label="${esc(p.name)}"><a class="medal ${i ? 'small' : 'big'}" href="${esc(p.menu[0][0])}">${medal(p.emblem, !i)}</a>
+ <h2 class="name">${esc(p.name)}</h2><p class="sub">${esc(p.sub)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
+ <ul class="mn">${p.menu.map(m => `<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></section>`).join('');
+})();
+</script>
+</body>
+</html>
