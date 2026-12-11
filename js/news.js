@@ -26,15 +26,20 @@ function img(name) {
 }
 
 // 면: 기사마다 있는 분야(sec)로 가른다. 모르는 분야는 사회면
+// 판이 제 신문 이름(news.json의 title)을 가지면 면 대신 언론사로 가른다
 const DESK = { '가십': '연예면', '연예': '연예면', '재계': '경제면', '경제': '경제면', '사회': '사회면', '지역': '사회면' };
 const ORDER = ['사회면', '연예면', '경제면'];
-const desk = a => DESK[a.sec] || '사회면';
-const PAPER = 'The Norden Times';
+
+const desk = a => N.title ? ((N.outlets[a.o] || {}).name || a.sec) : (DESK[a.sec] || '사회면');
+const PAPER = N.title || 'The Norden Times';
+const CM = N.title ? '수군거림' : '댓글';
+$('#masta').textContent = PAPER; document.title = PAPER;
 // 연도: 판 목록의 부제(예: '2026년')에서
 const YEAR = +(((window.PANS || []).find(x => x.id === DB.pan()) || {}).sub || '').replace(/^\D*(\d{4}).*$/, '$1') || 2026;
 
 const dk = tm => { const m = String(tm).match(/(\d+)월\s*(\d+)일/); return m ? String(m[1]).padStart(2, '0') + String(m[2]).padStart(2, '0') : ''; };
-const full = k => new Date(YEAR, +k.slice(0, 2) - 1, +k.slice(2)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const EMP = YEAR < 1900; // 판타지 판: 제국력, 요일 없음
+const full = k => EMP ? `제국력 ${YEAR}년 ${+k.slice(0, 2)}월 ${+k.slice(2)}일` : new Date(YEAR, +k.slice(0, 2) - 1, +k.slice(2)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const short = k => `${+k.slice(0, 2)}월 ${+k.slice(2)}일`;
 const mins = a => Math.max(1, Math.round((a.body || []).join('').length / 500));
 const ncm = a => (a.cm || []).reduce((s, c) => s + 1 + (c.re ? c.re.length : 0), 0);
@@ -83,10 +88,10 @@ function view(id) {
  const cms = (a.cm || []).slice().sort((x, y) => (y.up || 0) - (x.up || 0));
  $('#view').innerHTML = `<button class="back" type="button">‹ ${short(dk(a.tm))} 지면</button>
 <p class="kick">${esc(desk(a))}</p><h1>${esc(a.title)}</h1>
-<div class="byl"><b>${PAPER}</b><br>${YEAR}년 ${esc(a.tm)} · ${mins(a)}분 읽기</div>
+<div class="byl"><b>${PAPER}</b><br>${EMP ? '제국력 ' : ''}${YEAR}년 ${esc(a.tm)} · ${mins(a)}분 읽기</div>
 ${fig(a)}
 <div class="body">${(a.body || []).map(p => `<p>${esc(p)}</p>`).join('')}</div>
-<section class="cms"><h2>댓글 ${ncm(a)}<small>추천순</small></h2>
+<section class="cms"><h2>${CM} ${ncm(a)}<small>추천순</small></h2>
 ${cms.map((c, i) => cmt(c, i < 2 && (c.up || 0) >= 100 && (c.up || 0) > (c.dn || 0) * 2)).join('')}</section>`;
  pics($('#view'));
  $('#view .back').addEventListener('click', () => { location.hash = 'd' + dk(a.tm); });

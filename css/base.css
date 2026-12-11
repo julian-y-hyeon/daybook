@@ -1,0 +1,49 @@
+/* 모든 화면이 같이 쓰는 모양: 기본 Claude 아티팩트처럼 밝은 바탕, 흰 카드, 얇은 테두리, 고딕 글꼴. 어두운 화면도 따라간다.
+   화면별 css는 이 파일 뒤에 읽고, 색은 아래 변수만 쓴다. */
+:root{color-scheme:light dark;
+  --bg:#faf9f5;--card:#ffffff;--soft:#f3f1ea;--ink:#1f1e1c;--mute:#625f58;--line:#e6e3da;--line2:#d6d2c6;
+  --acc:#b4532a;--acc-bg:#c2603a;--acc-soft:#f6e6dc;--on-acc:#fff;--ok:#2f6f4f;--warn:#9a6b00;
+  --radius:12px;--radius-s:8px;
+  --sans:'IBM Plex Sans KR',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;
+  --serif:'Gowun Batang','Noto Serif KR',Georgia,serif;
+  --shadow:0 1px 2px rgba(31,30,28,.05),0 4px 16px -8px rgba(31,30,28,.12)}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1c1b19;--card:#262522;--soft:#2e2d29;--ink:#efede6;--mute:#aaa69b;--line:#383631;--line2:#4a4740;
+  --acc:#e79a76;--acc-bg:#c9663f;--acc-soft:#3b2a22;--on-acc:#fff;--ok:#7cc29c;--warn:#e0b44c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px -8px rgba(0,0,0,.5)}}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* 위 막대: common.js가 그린다. 처음으로 · 판 이름 · 그 판의 메뉴 · 로그아웃 */
+.dbbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.dbbar .in{max-width:1120px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:56px}
+.dbbar .home{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:700;letter-spacing:-.01em}
+.dbbar .home svg{width:18px;height:18px}
+.dbbar .pan{font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.dbbar .pan::before{content:'/';color:var(--line2);margin-right:4px}
+.dbbar .pan small{font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.dbbar nav{flex:1 1 auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;order:3;min-width:0}
+.dbbar nav::-webkit-scrollbar{display:none}
+.dbbar nav a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:500}
+.dbbar nav a:hover{background:var(--soft);color:var(--ink)}
+.dbbar nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.dbbar .out{margin-left:auto;order:2;min-height:44px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;padding:0 4px}
+.dbbar .out:hover{color:var(--ink)}
+@media (min-width:860px){.dbbar nav{order:2;flex:0 1 auto}.dbbar .out{order:3}}
+[data-dbmenu]{display:none!important}
+
+/* 공통 조각 */
+.db-page{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
+.db-h1{margin:0;font:700 clamp(26px,3.4vw,34px)/1.2 var(--sans);letter-spacing:-.02em}
+.db-sub{margin:6px 0 0;color:var(--mute);font-size:15px}
+.db-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.db-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:var(--radius-s);background:var(--card);color:var(--ink);font:500 15px var(--sans);text-decoration:none;cursor:pointer}
+.db-btn:hover{background:var(--soft)}
+.db-tabs{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:10px;width:max-content;max-width:100%;overflow-x:auto}
+.db-tabs a,.db-tabs button{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--mute);font:500 15px var(--sans);text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.db-tabs [aria-current],.db-tabs [aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.db-st{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}

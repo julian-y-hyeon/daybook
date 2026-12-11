@@ -2,17 +2,11 @@
 선택지 판(캠퍼스·오메가): 미연시풍. 호감도(하트 게이지와 그래프), 앨범(특별 장면 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
 분홍 하트, 반투명 대사창, 이름표. 밝은/어두운 모드를 따른다.
 */
-:root{color-scheme:light dark;
---bg:#fbf2f4;--bg2:#f3e4ea;--ink:#2b1f27;--sub:#806c78;--line:#ead6de;
---box:rgba(255,255,255,.86);--edge:#f0b9c8;--pink:#d9466f;--pinkL:#f7d3de;--plate:#d9466f;--plateInk:#fff;
---up:#c2335c;--dn:#4f6fa8;--band:rgba(217,70,111,.06);--band2:rgba(217,70,111,.12)}
-@media (prefers-color-scheme:dark){:root{
---bg:#17121a;--bg2:#21182a;--ink:#f2e8ee;--sub:#ab97a5;--line:#3a2d3a;
---box:rgba(36,27,40,.9);--edge:#6d3a52;--pink:#ff7c9f;--pinkL:#4a2738;--plate:#ff7c9f;--plateInk:#22121a;
---up:#ff8fae;--dn:#93acdc;--band:rgba(255,124,159,.06);--band2:rgba(255,124,159,.12)}}
+/* 색은 css/base.css 변수를 따른다 */
+:root{--bg2:var(--soft);--sub:var(--mute);--box:var(--card);--edge:var(--line2);--pink:var(--acc);--pinkL:var(--acc-soft);--plate:var(--acc-bg);--plateInk:var(--on-acc);--up:var(--acc);--dn:#4f6fa8;--band:color-mix(in srgb,var(--acc) 6%,transparent);--band2:color-mix(in srgb,var(--acc) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root{--dn:#93acdc}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 'IBM Plex Sans KR',-apple-system,system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere;
- background:radial-gradient(1200px 500px at 50% -120px,var(--bg2),transparent 70%),var(--bg);-webkit-font-smoothing:antialiased}
+body{word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
 .wrap{max-width:920px;margin:0 auto;padding:22px max(4vw,16px) 56px}
 .top{text-align:center;margin-bottom:22px}
@@ -118,3 +112,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .jump{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
 .jump a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13px;color:var(--sub);font-weight:600}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
+.top .tabs{display:none}

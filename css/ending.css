@@ -1,8 +1,7 @@
 /* 엔딩: 완결 판의 엔딩 소설. 마디 하나씩 읽는다 */
-:root{color-scheme:light dark;--bg:#f4f3f0;--ink:#16181c;--mute:#5d636e;--line:#e3e5ea;--cell:#fff;--acc:#0a5cff;--paper:#fffdf8;--pink:#22201c}
-@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#eceef2;--mute:#9aa1ad;--line:#2a2e35;--cell:#1a1d22;--acc:#5c95ff;--paper:#1d1f24;--pink:#e8e4dc}}
+/* 색은 css/base.css 변수를 따른다 */
+:root{--cell:var(--card);--paper:var(--card);--pink:var(--ink)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR',system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1040px;margin:0 auto;padding:24px max(4vw,16px) 48px}
 .top{margin-bottom:22px}
 h1{font:700 clamp(28px,4vw,40px)/1.1 'Gowun Batang',serif;margin:0}

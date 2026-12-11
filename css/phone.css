@@ -6,30 +6,19 @@ COLOUR and TYPE: iMessage 파랑 #0a84ff / 회색 말풍선, 시스템 산세리
 LAYOUT: 상단 연락처 헤더, 날짜 구분선, 말풍선 꼬리는 묶음 마지막에만.
 전화: 아이폰 전화 앱 '최근 기록'과 '통화 정보', 통화 녹음은 메모 앱 모양. 문자와 같은 색·글꼴로 밝은/어두운 모드를 따른다.
 */
-:root{color-scheme:light dark;
---bg:#e9e7e3;
---screen:#fff;
---ink:#000;
---sub:#8a8a8e;
---gray:#e9e9eb;
---blue:#0a84ff;
---bar:rgba(249,249,249,.88);
---line:#d6d6d8;
---group:#f2f2f7;
---cell:#fff;
---red:#ff3b30}
-@media (prefers-color-scheme:dark){:root{--bg:#111;--screen:#000;--ink:#fff;--sub:#8d8d93;--gray:#262628;--bar:rgba(22,22,24,.88);--line:#2c2c2e;--group:#000;--cell:#1c1c1e;--red:#ff453a}}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 색과 글꼴은 css/base.css 변수를 따른다. 휴대폰 틀 없이 카드 하나에 문자·전화를 담는다 */
+:root{--screen:var(--card);--sub:var(--mute);--gray:var(--soft);--blue:var(--acc);--bme:var(--acc-bg);--bar:var(--card);--group:var(--soft);--cell:var(--card);--red:#d93a2f}
+@media (prefers-color-scheme:dark){:root{--red:#ff6b5f}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.stage{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px}
-.phone{width:min(400px,100%);height:min(860px,calc(100vh - 58px));background:var(--screen);border-radius:52px;border:11px solid #1c1c1e;box-shadow:0 0 0 2px #3a3a3c,0 30px 60px rgba(0,0,0,.25);position:relative;overflow:hidden;display:flex;flex-direction:column}
-.status{display:flex;justify-content:space-between;align-items:center;padding:14px 30px 4px;font-size:15px;font-weight:600;position:relative;z-index:3;background:var(--bar)}
+body{font-size:17px;line-height:1.35}
+.stage{display:flex;flex-direction:column;align-items:center;padding:20px 16px 32px}
+.phone{width:min(640px,100%);height:calc(100vh - 116px);min-height:480px;background:var(--screen);border-radius:var(--radius);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{display:none;justify-content:space-between;align-items:center;padding:14px 30px 4px;font-size:15px;font-weight:600;position:relative;z-index:3;background:var(--bar)}
 .sig{display:flex;gap:5px;align-items:center}
 .sig i{display:block;width:3px;background:var(--ink);border-radius:1px}
 .batt{width:25px;height:12px;border:1.5px solid var(--sub);border-radius:4px;padding:1.5px;position:relative}
 .batt b{display:block;height:100%;width:72%;background:var(--ink);border-radius:1.5px}
-header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--line);padding:4px 12px 8px;display:grid;grid-template-columns:60px 1fr 60px;align-items:center;position:relative;z-index:2}
+.phone header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:.5px solid var(--line);padding:4px 12px 8px;display:grid;grid-template-columns:60px 1fr 60px;align-items:center;position:relative;z-index:2}
 .back{color:var(--blue);font-size:17px;display:flex;align-items:center;gap:2px;min-height:44px;cursor:pointer}
 .back svg{width:12px;height:20px}
 .who{display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -46,11 +35,11 @@ header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:
 .row.me{justify-content:flex-end}
 .row.gap{margin-top:9px}
 .b{max-width:76%;padding:7px 13px 8px;border-radius:19px;font-size:16.5px;line-height:1.3;position:relative;word-break:keep-all;overflow-wrap:anywhere}
-.me .b{background:var(--blue);color:#fff}
+.me .b{background:var(--bme);color:var(--on-acc)}
 .them .b{background:var(--gray);color:var(--ink)}
 .tail.me .b{border-bottom-right-radius:19px}
 .tail .b::before,.tail .b::after{content:"";position:absolute;bottom:0;height:20px}
-.tail.me .b::before{right:-7px;width:20px;background:var(--blue);border-bottom-left-radius:16px 14px}
+.tail.me .b::before{right:-7px;width:20px;background:var(--bme);border-bottom-left-radius:16px 14px}
 .tail.me .b::after{right:-26px;width:26px;background:var(--screen);border-bottom-left-radius:10px}
 .tail.them .b::before{left:-7px;width:20px;background:var(--gray);border-bottom-right-radius:16px 14px}
 .tail.them .b::after{left:-26px;width:26px;background:var(--screen);border-bottom-right-radius:10px}
@@ -142,7 +131,7 @@ header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:
 @media(max-width:600px){
  .stage{padding:0;justify-content:flex-start}
  .seg{margin-bottom:8px}
- .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+ .phone{width:100%;height:calc(100dvh - 104px);border:0;border-radius:0;box-shadow:none}
  .note{display:none}
 }
 /* daybook: 붙여넣기 도구 */
@@ -155,6 +144,12 @@ header{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:
 #imp textarea{width:100%;font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
 #imp .err{color:#ff453a;font-size:14px;min-height:1.4em;margin:6px 0}
 #imp .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#imp .sp{flex:1}
-#imp button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+#imp button.pri{background:var(--bme);border-color:var(--bme);color:var(--on-acc)}
 .empty-note{padding:40px 24px;text-align:center;color:var(--sub);font-size:15px}
 @media(max-width:600px){.tools{padding:0 16px 12px}}
+/* 개편: 메뉴는 위 막대로 옮겨 머리의 뒤로 단추가 빠진다. 이름을 가운데에 */
+.phone header{grid-template-columns:44px 1fr 44px}
+.phone header .who{grid-column:2}
+.phone header .video{grid-column:3}
+.name{font-size:13px}
+.tabbar,.comp{display:none}

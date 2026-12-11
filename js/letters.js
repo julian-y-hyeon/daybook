@@ -14,6 +14,8 @@ try {
   if (!txt) throw new Error((res.errors && res.errors[SRC]) || '파일이 없어요');
   const o = JSON.parse(txt);
   if (!o || !Array.isArray(o.letters)) throw new Error('letters.json 형식이 맞지 않아요');
+  if (o.title) { $('#ttl').textContent = o.title; document.title = o.title; }
+  if (o.sub) $('#sub').textContent = o.sub;
   L = o.letters.filter(x => x && x.id && Array.isArray(x.body));
   st.textContent = '';
 } catch (e) {
@@ -36,7 +38,7 @@ function show() {
   </article>
   ${x.base ? `<details class="base"><summary>바탕이 된 일</summary><p>${esc(x.base)}</p></details>` : ''}
   <nav class="turn" aria-label="앞뒤 편지">${prev ? `<a href="#${esc(prev.id)}">‹ ${esc(short(prev))}</a>` : '<span></span>'}${next ? `<a href="#${esc(next.id)}">${esc(short(next))} ›</a>` : '<span></span>'}</nav>`;
-  document.title = `편지 · ${short(x)}`;
+  document.title = `${$('#ttl').textContent} · ${short(x)}`;
 }
 show();
 addEventListener('hashchange', () => { show(); if (innerWidth < 800) $('#main').scrollIntoView({ block: 'start' }); });
