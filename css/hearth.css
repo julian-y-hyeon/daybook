@@ -1,5 +1,5 @@
 /* 화로: 전언함 · 끼니 장부 · 단서 수첩 · 처음 연표. 오른쪽에 색인 탭.
-   색·글꼴·위 막대·머리·은박 테는 css/journal.css(Fantasy 갈래 옷). 여기는 칸마다 놓는 모양만 */
+   색·글꼴·위 막대·머리·은박 테는 css/journal.css(Fantasy 갈래 옷). 칸 안 제목·숫자는 함렛(--head). 여기는 칸마다 놓는 모양만 */
 .kick{margin:0 0 6px;font:13px var(--ser);letter-spacing:.35em;color:var(--mute)}
 
 /* 일지: 표지 한 장, 오른쪽에 색인 탭 */
@@ -13,7 +13,7 @@
 }
 
 /* 표지 위 공통 글씨 */
-.paper h2{font-family:var(--title);font-weight:normal}
+.paper h2{font-family:var(--head);font-weight:600}
 .base{margin-top:10px;font-size:14px;line-height:1.6;color:var(--mute)}
 .base summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;list-style:none}
 .base summary::before{content:'▸ ';margin-right:4px}
@@ -32,7 +32,7 @@
 .disp li.j .note{background:var(--soft)}
 .disp li.none .note{background:transparent;border-style:dotted;box-shadow:none}
 .note .tm{margin:0;font-size:14px;color:var(--mute);word-break:keep-all}
-.note .who{margin:4px 0 0;font:16px var(--title);letter-spacing:.04em;color:var(--hi)}
+.note .who{margin:4px 0 0;font:600 15px var(--head);letter-spacing:.04em;color:var(--hi)}
 .note .say{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:20px;line-height:1.6;color:var(--hi);word-break:keep-all}
 .note .say p{margin:0 0 4px}
 .note .with{margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--ink);word-break:keep-all}
@@ -44,7 +44,7 @@
 .tally>div{padding:14px 16px}
 .tally>div+div{border-left:1px solid var(--line)}
 .tally p{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.tally b{display:block;margin-top:4px;font:32px/1.1 var(--title);font-weight:normal;color:var(--hi)}
+.tally b{display:block;margin-top:4px;font:600 30px/1.1 var(--head);color:var(--hi)}
 .tally small{font-size:14px;color:var(--mute)}
 .chip{flex:none;display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
 .chip.full{background:var(--hi)}
@@ -59,14 +59,14 @@
 .day ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .day li{display:flex;gap:12px;align-items:flex-start}
 .day li .chip{margin-top:7px}
-.mh{margin:0;font:16px var(--title);color:var(--hi)}
+.mh{margin:0;font:600 16px var(--head);color:var(--hi)}
 .mh .s{margin-left:6px;font:14px var(--ser)}
 .s.full,.s.two{color:var(--ink)}.s.skip{color:var(--mute);text-decoration:line-through}.s.unk{color:var(--mute)}
 .mt{margin:3px 0 0;font-size:15px;line-height:1.75;color:var(--ink);word-break:keep-all}
 .before{margin-top:24px}
 .before h2{margin:0 0 8px;font-size:14px;letter-spacing:.2em;color:var(--mute)}
 .before p{margin:0 0 6px;font-size:15px;line-height:1.75;color:var(--ink);word-break:keep-all}
-.before b{color:var(--hi);font-family:var(--title);font-weight:normal}
+.before b{color:var(--hi);font-family:var(--head);font-weight:600}
 
 /* 단서 수첩 */
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:22px}
@@ -89,7 +89,7 @@
 .tl li::before{content:'';position:absolute;left:-36px;top:6px;width:10px;height:10px;transform:rotate(45deg);background:var(--bg2);border:1px solid var(--ink)}
 .tl li.star::before{left:-38px;top:4px;width:14px;height:14px;background:var(--hi);border-color:var(--hi)}
 .tl .m{margin:0;font-size:13px;line-height:1.6;color:var(--mute)}
-.tl h2{margin:4px 0 0;font:21px/1.35 var(--title);color:var(--hi)}
+.tl h2{margin:4px 0 0;font:600 20px/1.4 var(--head);color:var(--hi)}
 .tl .l{margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--memo);word-break:keep-all}
 
 @media (max-width:640px){

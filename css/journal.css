@@ -1,12 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;600&display=swap');
 /* Fantasy 갈래 옷(서약·화로가 같이 입는다): 검은 가죽 표지에 은박. fantasy.html과 같은 결.
    common.js가 <html data-pan="판">을 붙이므로, 편지·소식지·캘린더처럼 여러 판이 같이 쓰는 화면에서도 Fantasy 판일 때만 입는다.
-   제목 카페24 클래식타입, 본문 고운바탕. 화로 칸 모양은 css/hearth.css */
+   화면 제목·위 막대·탭은 카페24 클래식타입, 본문 안 제목·숫자는 함렛, 본문은 고운바탕. 화로 칸 모양은 css/hearth.css */
 @font-face{font-family:'Cafe24Classictype';src:url('../fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
 :root:is([data-pan="fantasy"],[data-pan="julian"]){color-scheme:dark;
   --bg:#0b0b0c;--bg2:#121214;--card:#161719;--soft:#1c1d20;--ink:#c3c7cd;--hi:#eceef1;--mute:#80858e;--memo:#a7b2c4;--line:#2e3035;--line2:#5a5e66;
   --acc:#dfe2e6;--acc-bg:#c9ccd1;--acc-soft:#25272b;--on-acc:#0b0b0c;--ok:#a9c2b2;--warn:#d8c9a0;--shadow:none;
-  --title:'Cafe24Classictype','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;--sans:var(--ser);--serif:var(--ser);
+  --title:'Cafe24Classictype','Gowun Batang',serif;--head:'Hahmlet','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;--sans:var(--ser);--serif:var(--ser);
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* 표지 한 장: 바탕 · 두 겹 은 테 · 네 귀 장식 */
   --sheet:var(--grain),radial-gradient(ellipse at 50% 30%,#1a1b1d 0%,var(--bg2) 70%,#09090a 100%);
@@ -48,9 +48,9 @@
 :is([data-pan="fantasy"],[data-pan="julian"]) .cols>.tabs{grid-column:3;grid-row:1;margin-left:-28px}
 :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper{max-width:none;font:18px/1.95 var(--ser);color:var(--ink);padding:clamp(48px,6vw,70px) clamp(30px,6vw,70px)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper .head{font-size:14px;color:var(--mute);margin-bottom:1.6em;padding-bottom:1em;border-bottom:1px dotted var(--line2);text-align:center;letter-spacing:.06em}
-:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper .sign{font:20px var(--title);color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper .sign{font:600 20px var(--head);color:var(--hi)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .list a{border-radius:0;color:var(--mute)}
-:is([data-pan="fantasy"],[data-pan="julian"]) .list a b{font:17px var(--title);font-weight:normal;color:var(--ink)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a b{font:600 17px var(--head);color:var(--ink)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .list a small{font-size:12px}
 :is([data-pan="fantasy"],[data-pan="julian"]) .list a:hover{background:var(--card)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .list a[aria-current]{background:var(--card);outline:0;box-shadow:inset 2px 0 0 var(--hi)}
@@ -72,7 +72,7 @@
 :is([data-pan="fantasy"],[data-pan="julian"]) #feed{padding:0 16px 48px}
 :is([data-pan="fantasy"],[data-pan="julian"]) #feed .top{border-radius:0;border:1px solid var(--line2);box-shadow:inset 0 0 0 4px var(--bg2),inset 0 0 0 5px var(--line)}
 :is([data-pan="fantasy"],[data-pan="julian"]) #feed .top .hd b{font-weight:normal;color:var(--hi)}
-:is([data-pan="fantasy"],[data-pan="julian"]) .lead h2,:is([data-pan="fantasy"],[data-pan="julian"]) #view h1,:is([data-pan="fantasy"],[data-pan="julian"]) .cms h2{font-family:var(--title);font-weight:normal;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .lead h2,:is([data-pan="fantasy"],[data-pan="julian"]) #view h1,:is([data-pan="fantasy"],[data-pan="julian"]) .cms h2{font-family:var(--head);font-weight:600;color:var(--hi)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .it h3{font-weight:normal;color:var(--hi)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .fig img,:is([data-pan="fantasy"],[data-pan="julian"]) .it .th{filter:grayscale(1) contrast(.95) brightness(.9)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .sec h2{font-weight:normal;border-bottom-color:var(--line2)}
@@ -90,8 +90,8 @@
 @media (min-width:801px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:absolute;left:100%;top:110px;padding:0} }
 @media (max-width:760px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{margin:16px 10px 32px} }
 
-/* 캘린더(서약): 제목·큰 글씨는 클래식타입, 모서리는 각지게, 머리 줄 장식은 빼고 */
-:is([data-pan="fantasy"],[data-pan="julian"]) body,:is([data-pan="fantasy"],[data-pan="julian"]) body.fan{--hd:var(--title)}
+/* 캘린더(서약): 제목은 클래식타입, 안의 큰 글씨는 함렛, 모서리는 각지게, 머리 줄 장식은 빼고 */
+:is([data-pan="fantasy"],[data-pan="julian"]) body,:is([data-pan="fantasy"],[data-pan="julian"]) body.fan{--hd:var(--head)}
 :is([data-pan="fantasy"],[data-pan="julian"]) #app header.top::after{display:none}
 :is([data-pan="fantasy"],[data-pan="julian"]) #app .top h1{font-family:var(--title);font-weight:normal;letter-spacing:.04em;color:var(--hi)}
 :is([data-pan="fantasy"],[data-pan="julian"]) #app .tcard,:is([data-pan="fantasy"],[data-pan="julian"]) #app .btn,:is([data-pan="fantasy"],[data-pan="julian"]) #app .ic,:is([data-pan="fantasy"],[data-pan="julian"]) #app .seg button,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs button,:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="cell"],:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="day"],:is([data-pan="fantasy"],[data-pan="julian"]) #app .panel,:is([data-pan="fantasy"],[data-pan="julian"]) #app aside{border-radius:0}
