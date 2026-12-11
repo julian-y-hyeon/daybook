@@ -6,37 +6,33 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Daybook</title>
 <style>
-/* 로그인: 첫 화면과 같은 콘솔. 검은 바탕에 형광 초록, login: / password: 를 치고 Enter */
+/* 로그인: 첫 화면과 같은 콘솔. 검은 바탕에 형광 초록, login: / password: 두 줄만 두고 Enter로 보낸다 */
 :root{color-scheme:dark;--bg:#0b0b0b;--g:#39ff14;--g2:#1f9e0c;--g3:#145f09;--red:#ff4d4d}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg)}
 body{display:grid;place-items:center;padding:24px;color:var(--g);font:700 18px/1.7 Consolas,'Cascadia Mono','Lucida Console',Menlo,'D2Coding',monospace;text-shadow:0 0 6px rgba(57,255,20,.35)}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
 form{width:min(480px,100%)}
-.hd{margin:0 0 22px;color:var(--g2);font-size:15px}
-.hd b{color:var(--g)}
 label{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
 label span{flex:none}
 input{flex:1;min-width:0;min-height:40px;border:0;border-bottom:1px dashed var(--g3);background:transparent;color:var(--g);caret-color:var(--g);font:inherit;text-shadow:inherit;padding:2px 0;outline:0}
 input:focus{border-bottom-color:var(--g)}
 input:-webkit-autofill{-webkit-text-fill-color:var(--g);box-shadow:0 0 0 40px var(--bg) inset;transition:background-color 9999s}
+/* 단추는 보이지 않게 두고 Enter로 보낸다 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button{margin-top:22px;min-height:44px;padding:0 10px;margin-left:-10px;border:0;background:none;color:var(--g);font:inherit;text-shadow:inherit;cursor:pointer}
 button:hover,button:focus-visible{background:var(--g);color:var(--bg);text-shadow:none;outline:0}
 button:disabled{color:var(--g2);background:none;cursor:default}
 .err{min-height:1.7em;margin:14px 0 0;font-size:15px;color:var(--g2)}
 .err.bad{color:var(--red);text-shadow:0 0 6px rgba(255,77,77,.35)}
-.cur{display:inline-block;width:.6em;height:1.1em;margin-left:4px;vertical-align:-2px;background:var(--g);animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.cur{animation:none}}
 </style>
 </head>
 <body>
 <form id="f" autocomplete="on">
-  <p class="hd">DAYBOOK <b>v1.0</b> — authorized access only</p>
   <label><span>login:</span><input name="email" type="email" autocomplete="username" spellcheck="false" autocapitalize="off" required aria-label="이메일"></label>
   <label><span>password:</span><input name="pw" type="password" autocomplete="current-password" required aria-label="비밀번호"></label>
-  <button type="submit">&gt; ENTER</button>
-  <p class="err" id="err" aria-live="polite"><span class="cur" aria-hidden="true"></span></p>
+  <button type="submit" class="sr">로그인</button>
+  <p class="err" id="err" aria-live="polite"></p>
 </form>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
@@ -46,7 +42,7 @@ button:disabled{color:var(--g2);background:none;cursor:default}
   const { data } = await DB.sb.auth.getSession();
   if (data.session) location.replace('home.html');
   const f = document.getElementById('f'), err = document.getElementById('err');
-  const say = (t, bad) => { err.className = 'err' + (bad ? ' bad' : ''); err.innerHTML = ''; err.append(t); if (!bad) err.insertAdjacentHTML('beforeend', '<span class="cur" aria-hidden="true"></span>'); };
+  const say = (t, bad) => { err.className = 'err' + (bad ? ' bad' : ''); err.textContent = t; };
   f.email.focus();
   f.addEventListener('submit', async e => {
     e.preventDefault();
