@@ -1,6 +1,7 @@
-/* Game 갈래(캠퍼스·위장과 Game 메인)가 같이 입는 8비트 옷: 분홍 격자 바탕, 파란 테 흰 창, 도스이야기 글꼴 하나.
+/* Game 갈래(캠퍼스·위장과 Game 메인)가 같이 입는 8비트 옷: 분홍 격자 바탕, 파란 테 흰 창, 도스이야기 굵은체 하나.
    창은 .win(제목은 data-title), 화면별 칸은 css/heart.css·game.html */
-@font-face{font-family:'DosStory';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/DOSIyagiMedium.woff2') format('woff2');font-display:swap}
+/* 도스이야기 굵은체(fonts/dosiyagi-bold.woff2). 보통 굵기로 되돌리려면 src를 눈누 jsDelivr의 DOSIyagiMedium.woff2로 */
+@font-face{font-family:'DosStory';src:url('../fonts/dosiyagi-bold.woff2') format('woff2');font-display:swap}
 :root{color-scheme:light;--blu:#2c4aa6;--blu2:#7d93d6;--pk:#f5c4da;--pk2:#fbe3ee;--hot:#ec5f9f;
   --bg:var(--pk);--ink:var(--blu);--mute:var(--blu2);--line:var(--blu);--line2:var(--blu);--card:#fff;--soft:var(--pk2);
   --sub:var(--blu2);--box:#fff;--edge:var(--blu);--pink:var(--hot);--pinkL:var(--pk2);--plate:var(--blu);--plateInk:#fff;--up:var(--hot);--dn:var(--blu);
