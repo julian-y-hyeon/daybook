@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko" style="visibility:hidden">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Game · Daybook</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/pixel.css">
+<style>
+/* Game 메인: Game 갈래(config.js group 'game') 판을 저장 파일 창으로 늘어놓는다. 창마다 지금 호감도(heart.json)와 메뉴 */
+.wrap{max-width:960px;margin:0 auto;padding:26px max(4vw,16px) 64px}
+.top{text-align:center;margin-bottom:26px}
+.kick{margin:0;font-size:clamp(36px,6vw,56px);letter-spacing:.06em;color:var(--blu);text-shadow:4px 4px 0 #fff}
+.kick small{display:block;margin-top:8px;font-size:15px;letter-spacing:.12em;text-shadow:none}
+.sel{max-width:520px;margin:0 auto 30px;text-align:center}
+.sel p{margin:0;font-size:17px}
+.sel p+p{margin-top:6px;font-size:14px;color:var(--blu2)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:28px}
+.slot h2{margin:0;font-size:28px;letter-spacing:.04em}
+.slot .meta{margin:4px 0 0;font-size:14px;color:var(--blu2)}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--blu);font-size:12px;vertical-align:4px;color:var(--blu);background:var(--pk2)}
+.tag.on{background:var(--hot);border-color:var(--hot);color:#fff}
+.desc{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--blu)}
+.stat{margin:16px 0 0;padding:12px;border:2px dashed var(--blu2)}
+.stat .row{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.stat .v{font-size:26px;color:var(--blu)}
+.stat .v small{font-size:14px;color:var(--blu2)}
+.stat .stg{color:var(--hot)}
+.bar{margin-top:8px;height:16px;border:2px solid var(--blu);background:repeating-linear-gradient(90deg,var(--pk2) 0 8px,#fff 8px 10px)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--hot) 0 8px,#f590bf 8px 10px)}
+.stat .sm{margin:8px 0 0;font-size:13px;color:var(--blu2)}
+.mn{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.st{text-align:center;color:var(--blu)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><h1 class="kick">GAME<small>선택지와 호감도로 가는 판</small></h1></header>
+ <div class="win dark sel" data-title="load_game.exe"><p>불러올 저장 파일을 고르세요</p><p id="cnt"></p></div>
+ <main class="slots" id="slots"></main>
+ <p class="st" id="st" aria-live="polite"></p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(async () => {
+await DB.requireLogin();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = (window.GROUPS || []).find(g => g.id === 'game') || { name: 'Game' };
+// 위 막대: 처음으로 · 갈래 이름 · 로그아웃(판 메뉴는 창 안에)
+const bar = document.createElement('header'); bar.className = 'dbbar';
+bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">로그아웃</button></div>`;
+document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
+
+// Game 갈래 판: 진행 판이 위
+const L = (window.PANS || []).filter(p => p.group === 'game' && p.menu && p.menu.length).sort((a, b) => (a.state === '완결') - (b.state === '완결'));
+document.getElementById('cnt').textContent = `저장 파일 ${L.length}개`;
+const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+const slot = (p, H) => {
+  let stat = '<div class="stat"><p class="sm">호감도를 불러오지 못했어요</p></div>';
+  if (H && typeof H.v === 'number') {
+    // 단계: heart.json의 stages, 없으면 캠퍼스 단계(heart.js와 같음)
+    const S = H.stages || [[-100, -26, '앙숙'], [-25, -1, '휴전'], [0, 49, '가까워짐'], [50, 74, '설렘'], [75, 100, '고백 뒤']], stg = (S.find(s => H.v >= s[0] && H.v <= s[1]) || [])[2] || '';
+    const al = Array.isArray(H.album) ? H.album : [], open = al.filter(a => a.d).length;
+    stat = `<div class="stat"><div class="row"><span>♥ 호감도</span><span class="v">${sign(H.v)}<small> / 100</small></span></div>
+    <div class="bar" aria-hidden="true"><i style="width:${(H.v + 100) / 2}%"></i></div>
+    <div class="row" style="margin-top:8px"><span class="stg">${esc(stg)}</span><span class="sm" style="margin:0">특별 장면 ${open}/${al.length}</span></div>
+    <p class="sm">마지막 저장 ${esc(H.now || '')}</p></div>`;
+  }
+  return `<article class="win slot" data-title="${esc(p.id)}.sav">
+   <h2>${esc(p.name)}<span class="tag${p.state === '완결' ? '' : ' on'}">${p.state === '완결' ? '완결' : '진행 중'}</span></h2>
+   <p class="meta">${esc(p.sub)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
+   ${stat}
+   <ul class="mn">${p.menu.map(m => `<li><a class="pbtn" href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></article>`;
+};
+const box = document.getElementById('slots'), st = document.getElementById('st');
+box.innerHTML = L.map(p => slot(p, null)).join('');
+// 판마다 heart.json에서 지금 호감도를 읽어 채운다
+try {
+  st.textContent = '불러오는 중…';
+  const paths = L.map(p => `studio/daybook/${p.id}/heart.json`);
+  const res = await DB.readRepo(paths);
+  box.innerHTML = L.map((p, i) => { let H = null; try { const tx = res.files && res.files[paths[i]]; H = tx ? JSON.parse(tx) : null; } catch (e) {} return slot(p, H); }).join('');
+  st.textContent = '';
+} catch (e) { st.textContent = '불러오지 못했어요: ' + (e.message || e); }
+})();
+</script>
+</body>
+</html>

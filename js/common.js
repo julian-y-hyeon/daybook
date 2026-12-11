@@ -75,7 +75,8 @@
     document.body.prepend(bar);
     const draw = () => {
       const P = panOf(pan()) || { name: pan(), state: '', menu: [] }, page = where();
-      bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(P.name)}${P.state === '완결' ? '<small>완결</small>' : ''}</span>
+      const grp = (window.GROUPS || []).find(g => g.href && g.id === P.group);
+      bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a>${grp ? `<a class="pan grp" href="${esc(grp.href)}">${esc(grp.name)}</a>` : ''}<span class="pan">${esc(P.name)}${P.state === '완결' ? '<small>완결</small>' : ''}</span>
 <nav aria-label="${esc(P.name)} 메뉴">${P.menu.map(([href, k, name]) => `<a href="${esc(href)}"${k === page ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('')}</nav>
 <button type="button" class="out">로그아웃</button></div>`;
       bar.querySelector('.out').addEventListener('click', logout);
