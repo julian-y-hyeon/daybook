@@ -1,5 +1,5 @@
 /*
-선택지 판(캠퍼스·오메가): 미연시풍. 호감도(하트 게이지와 그래프), 앨범(특별 장면 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
+선택지 판(캠퍼스·오메가): 미연시풍. 맨 아래 '8비트 창' 묶음이 겉모양을 덮어쓴다(분홍 격자 바탕, 파란 테 창, 도스이야기 글꼴). 호감도(하트 게이지와 그래프), 앨범(특별 장면 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
 분홍 하트, 반투명 대사창, 이름표. 밝은/어두운 모드를 따른다.
 */
 /* 색은 css/base.css 변수를 따른다 */
@@ -113,3 +113,111 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .jump a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:13px;color:var(--sub);font-weight:600}
 @media (prefers-reduced-motion:reduce){.tip{transition:none}}
 .top .tabs{display:none}
+
+
+/* ───────── 8비트 창: 분홍 격자 바탕 위에 파란 테 창. 창마다 제목 줄(파일 이름)과 단추 셋. 글꼴은 도스이야기 하나 ───────── */
+@font-face{font-family:'DosStory';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/DOSIyagiMedium.woff2') format('woff2');font-display:swap}
+:root{color-scheme:light;--blu:#2c4aa6;--blu2:#7d93d6;--pk:#f5c4da;--pk2:#fbe3ee;--hot:#ec5f9f;
+  --bg:var(--pk);--ink:var(--blu);--mute:var(--blu2);--line:var(--blu);--line2:var(--blu);--card:#fff;--soft:var(--pk2);
+  --sub:var(--blu2);--box:#fff;--edge:var(--blu);--pink:var(--hot);--pinkL:var(--pk2);--plate:var(--blu);--plateInk:#fff;--up:var(--hot);--dn:var(--blu);
+  --band:rgba(236,95,159,.07);--band2:rgba(236,95,159,.15);--px:'DosStory',ui-monospace,monospace;--sh:4px 4px 0 var(--blu)}
+html,body{background-color:var(--pk)}
+body{background-image:linear-gradient(rgba(255,255,255,.75) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.75) 2px,transparent 2px);background-size:44px 44px;color:var(--blu);-webkit-font-smoothing:none}
+body,body *{font-family:var(--px)!important;font-weight:normal!important}
+:focus-visible{outline:2px dashed var(--blu)!important;outline-offset:2px}
+
+/* 위 막대: 흰 메뉴 줄 */
+.dbbar{background:#fff;border-bottom:2px solid var(--blu);backdrop-filter:none}
+.dbbar .home,.dbbar .pan,.dbbar .out,.dbbar nav a{color:var(--blu);font-size:16px}
+.dbbar .pan small{background:var(--pk2);color:var(--blu);border-radius:0;border:1px solid var(--blu)}
+.dbbar nav a{border-radius:0}
+.dbbar nav a:hover{background:var(--pk2)}
+.dbbar nav a[aria-current]{background:var(--blu);color:#fff}
+
+/* 머리 */
+.kick{font-size:clamp(30px,5vw,44px);letter-spacing:.04em;color:var(--blu);text-shadow:3px 3px 0 #fff}
+.kick small{font-size:15px;letter-spacing:.1em;color:var(--blu);margin-top:8px}
+.st{color:var(--blu)}
+
+/* 창 한 장: 흰 바탕, 파란 테, 딱딱한 그림자, 제목 줄 */
+.gauge,.chart,.cg,.day{position:relative;background:#fff;border:2px solid var(--blu);border-radius:0;box-shadow:var(--sh)}
+.gauge,.chart,.cg{padding-top:44px}
+.gauge::before,.chart::before,.cg::before{position:absolute;top:0;left:0;right:0;height:30px;padding:0 84px 0 12px;border-bottom:2px solid var(--blu);background:#fff;color:var(--blu);font-size:16px;line-height:28px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge::after,.chart::after,.cg::after,.day>summary::before{content:'';position:absolute;top:6px;right:8px;width:66px;height:18px;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='66' height='18' fill='none' stroke='%232c4aa6' stroke-width='2'><rect x='1' y='1' width='18' height='16'/><path d='M5 12h10'/><rect x='24' y='1' width='18' height='16'/><rect x='28' y='5' width='10' height='8'/><rect x='47' y='1' width='18' height='16'/><path d='M51 5l10 8M61 5l-10 8'/></svg>") no-repeat}
+.gauge::before{content:'heart.exe'}
+.chart::before{content:'graph.dat'}
+.gauge{padding:52px 20px 20px}
+.chart{padding:44px 12px 10px}
+
+/* 호감도 게이지 */
+.heart .bgh{fill:var(--pk2);stroke:var(--blu);stroke-width:.8}.heart .fg{fill:var(--hot)}
+.heart{shape-rendering:crispEdges}
+.gv{font-size:clamp(48px,9vw,68px);letter-spacing:0;color:var(--blu)}
+.gv small{color:var(--blu2)}
+.gs{color:var(--hot);font-size:22px}
+.gt{color:var(--blu2);font-size:14px}
+.track{height:18px;border-radius:0;border:2px solid var(--blu);background:repeating-linear-gradient(90deg,var(--pk2) 0 8px,#fff 8px 10px);margin:20px 10px 52px}
+.track .now{width:14px;height:24px;margin:-12px 0 0 -7px;border-radius:0;background:var(--hot);box-shadow:0 0 0 2px var(--blu)}
+.pin{top:22px;color:var(--blu2);font-size:12px}
+.pin i{color:var(--hot);font-size:15px}
+
+/* 그래프 */
+.chart h2{font-size:18px;color:var(--blu)}
+.chart h2 .rk{color:var(--blu2);font-size:13px}
+.chart .bl,.chart .dl{fill:var(--blu2);font-size:12px}
+.chart .zero{stroke:var(--blu);opacity:.5}
+.chart .tick{stroke:var(--blu)}
+.chart .ln{stroke:var(--blu);stroke-width:2.5;stroke-linejoin:miter;stroke-linecap:square}
+.chart .mk{fill:var(--hot);stroke:#fff}
+.chart .ln.rk{stroke:var(--hot);opacity:.9}
+.chart .mkr{fill:var(--hot)}
+.chart .xh{stroke:var(--blu);opacity:.5}
+.chart .dot{fill:var(--hot);stroke:var(--blu)}
+.chart .sel{fill:var(--hot);opacity:.12}
+.tip{border-radius:0;background:var(--blu);color:#fff;font-size:13px;box-shadow:3px 3px 0 var(--hot)}
+.chips button,.jump a,.tabs a{border:2px solid var(--blu);border-radius:0;background:#fff;color:var(--blu);font-size:14px;min-height:36px}
+.chips button:hover,.jump a:hover{background:var(--pk2)}
+.chips button[aria-pressed=true]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.rows li{border-bottom:1px dashed var(--blu2);font-size:15px}
+.rows .tm{color:var(--blu2)}
+.dv{color:var(--blu2);font-size:14px}
+.sc{border-radius:0;background:var(--hot);color:#fff;font-size:12px;padding:0 6px}
+
+/* 대사창 */
+.dlg{border:2px solid var(--blu);border-radius:0;background:#fff;box-shadow:3px 3px 0 var(--pk)}
+.dlg>.plate{border-radius:0;background:var(--blu);color:#fff;font-size:14px;top:-15px}
+.dlg .say{font-size:16px;line-height:1.8;color:var(--blu)}
+.dlg .act{font-style:normal;color:var(--blu2);font-size:15px}
+
+/* 앨범: 창마다 scene_01.jpg 같은 이름 */
+.album{counter-reset:cg;gap:22px}
+.cg{counter-increment:cg;overflow:visible}
+.cg::before{content:'scene_0' counter(cg) '.jpg'}
+.cg .hd{background:var(--pk2);border-bottom:2px solid var(--blu);padding:12px 16px 10px}
+.cg .th{color:var(--hot);font-size:14px}
+.cg h3{font-size:22px;color:var(--blu)}
+.cg .when{color:var(--blu2);font-size:13px}
+.cg.lock{border-style:solid;background:#fff;box-shadow:var(--sh)}
+.cg.lock::before{content:'locked_0' counter(cg) '.zip'}
+.cg.lock .hd{background:repeating-linear-gradient(45deg,#fff 0 6px,var(--pk2) 6px 12px)}
+.cg.lock h3{color:var(--blu2)}
+.cg .lk{color:var(--blu2);font-size:14px}
+.cg .lk svg{opacity:1;color:var(--blu)}
+
+/* 선택 기록: 날마다 창 한 장, 제목 줄이 펼침 단추 */
+.day{margin-top:18px}
+.day>summary{position:relative;min-height:34px;padding:0 84px 0 12px;font-size:16px;color:var(--blu);border-bottom:2px solid transparent}
+.day[open]>summary{border-bottom-color:var(--blu);background:var(--pk2)}
+.day>summary small{color:var(--blu2);font-size:14px}
+.day>summary::after{display:none}
+.day>summary::before{top:8px}
+.turn{border-top:1px dashed var(--blu2)}
+.turn .meta{color:var(--blu2);font-size:14px}
+.turn .meta b{color:var(--blu)}
+.ch li{border:2px solid var(--blu2);border-radius:0;color:var(--blu2);opacity:1;font-size:15px}
+.ch li.pk{background:var(--blu);border-color:var(--blu);color:#fff}
+.ch li.pk::before{color:#fff}
+.ch li.pk .add{color:var(--pk)}
+.own{border:2px solid var(--hot);border-radius:0;background:var(--pk2);color:var(--blu);font-size:15px}
+.own b{color:var(--hot)}
