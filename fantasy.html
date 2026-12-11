@@ -10,11 +10,12 @@
 <link rel="preload" href="fonts/cafe24classictype.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <style>
-/* Fantasy 메인: 검은 가죽 표지에 은박 장식. 제목은 카페24 클래식타입, 본문은 고운바탕.
+/* Fantasy 메인: 검은 가죽 표지에 은박 장식. 제목은 카페24 클래식타입, 본문은 리디바탕.
    판마다 이름 · 부제 · 소개 · 메뉴를 줄 장식으로 나눠 늘어놓는다 */
 @font-face{font-family:'Cafe24Classictype';src:url('fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'RIDIBatang';src:url('fonts/ridibatang.woff2') format('woff2');font-display:swap}
 :root{color-scheme:dark;--bg:#0b0b0c;--s1:#e9ebee;--s2:#b9bdc4;--s3:#7d828b;--s4:#3a3d42;
-  --cls:'Cafe24Classictype','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;
+  --cls:'Cafe24Classictype','Gowun Batang',serif;--ser:'RIDIBatang','Gowun Batang','Noto Serif KR',serif;
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--s2);font:16px/1.7 var(--ser);background-image:var(--grain);word-break:keep-all}
