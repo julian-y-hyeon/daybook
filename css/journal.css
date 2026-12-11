@@ -118,3 +118,5 @@
   [data-pan="julian"] .cols>.tabs{grid-column:1;margin:0}
   [data-pan="julian"] body>.wrap>.tabs{position:static;padding:10px 10px 0}
 }
+/* 위 막대: 화로는 색인 탭이 메뉴를 맡으므로 메뉴는 숨기고 처음으로 · 판 이름 · 로그아웃만 */
+[data-pan="julian"] .dbbar nav{display:none}
