@@ -21,6 +21,8 @@ try {
  st.textContent = '';
 } catch (e) { st.textContent = '불러오지 못했어요: ' + (e.message || e); }
 
+// 이름 뒤 '이/가': 끝 글자에 받침이 있으면 '이'(율리안이), 없으면 '가'(레이너가)
+const ga = n => { const c = String(n).charCodeAt(String(n).length - 1) - 0xAC00; return n + (c >= 0 && c <= 11171 && c % 28 ? '이' : '가'); };
 const SK = { '다 먹음': 'full', '두 그릇': 'two', '거름': 'skip', '모름': 'unk' };
 const V = {
  disp(o) {
@@ -28,7 +30,7 @@ const V = {
    const r = x.from === '레이너';
    return `<li class="${r ? 'r' : 'j'}${x.none ? ' none' : ''}"><article class="db-card note">
     <p class="tm">${esc(x.tm)}</p>
-    <p class="who">${esc(x.from)} → ${esc(x.to)}${x.by ? `<span> · ${esc(x.by)}</span>` : ''}</p>
+    <p class="who">${esc(ga(x.from))} ${esc(x.to)}에게${x.by ? `<span> · ${esc(x.by)}</span>` : ''}</p>
     ${x.t && x.t.length ? `<div class="say">${x.t.map(t => `<p>“${esc(t)}”</p>`).join('')}</div>` : ''}
     ${x.with ? `<p class="with">함께 보냄 · ${esc(x.with)}</p>` : ''}
     ${x.none ? `<p class="nn">${esc(x.none)}</p>` : ''}
@@ -64,7 +66,6 @@ function show() {
  $('#ttl').textContent = T[k][0]; $('#sub').textContent = T[k][1];
  document.title = `${T[k][0]} · 화로`;
  $('#main').innerHTML = D[k] ? V[k](D[k]) : `<p class="db-st">${esc(N[k])}이 아직 없어요</p>`;
- document.querySelectorAll('.tabs a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 show();
 addEventListener('hashchange', () => { show(); scrollTo(0, 0); });

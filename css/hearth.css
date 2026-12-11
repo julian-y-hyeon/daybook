@@ -13,15 +13,10 @@
 
 .paper{grid-column:1;grid-row:1}
 .tabs{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;padding-top:28px}
-.tabs a{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;min-height:104px;padding:12px 0;background:#cdbf9f;color:#4a3a28;border-radius:0 6px 6px 0;text-decoration:none;font:15px var(--title);letter-spacing:.15em;border:1px solid #55432f;border-left:0;margin-left:-1px}
-.tabs a:hover{background:#ddd0b2}
-.tabs a[aria-current]{background:var(--paper);color:var(--red);margin-left:-4px;font-weight:600}
 @media (max-width:720px){
   .book{grid-template-columns:minmax(0,1fr);padding:0 10px 10px}
   .tabs{grid-column:1;grid-row:1;flex-direction:row;padding:10px 0 0;gap:4px;overflow-x:auto}
   .paper{grid-row:2}
-  .tabs a{writing-mode:horizontal-tb;min-height:40px;padding:0 12px;border-radius:6px 6px 0 0;border:1px solid #55432f;border-bottom:0;margin:0;flex:none;font-size:14px}
-  .tabs a[aria-current]{margin:0}
   .paper{border-radius:0 0 3px 3px;padding-left:44px}
   .paper::after{left:10px}
 }
@@ -128,11 +123,10 @@
   box-shadow:inset 0 0 22px rgba(150,118,76,.16),1px 2px 4px rgba(40,28,16,.15)}
 .tally{border:1.5px solid rgba(46,36,24,.45)}
 .tally>div+div,.days .day,.case li,.note .say{border-color:rgba(160,130,90,.45)}
-.tabs a{border-color:#4a3826;box-shadow:inset 0 0 10px rgba(120,84,40,.3)}
 .stamp,.note .with{opacity:.82}
 
 /* 타자기 하나로: 굵은 글씨가 없는 글꼴이라 굵기는 빼고 크기·색으로 가른다. 낱말 사이는 좁힌다 */
-.paper h2,.tabs a,.tabs a[aria-current],.note .who,.mh,.stamp{font-weight:normal}
+.paper h2,.note .who,.mh,.stamp{font-weight:normal}
 .note .nn{font-size:19px;line-height:1.55}
 .day header p{font-size:17px;line-height:1.5}
 .case .q{font-size:19px;line-height:1.5}
@@ -141,7 +135,6 @@
 .tl h2{font-size:22px}
 .case h2{font-size:21px}
 .days .day header h2{font-weight:normal;font-size:20px}
-.tabs a{font-size:16px}
 .tally p{font-size:15px}.tally small{font-size:15px}
 .mh{font-size:17px}
 .note .who{font-size:16px}
