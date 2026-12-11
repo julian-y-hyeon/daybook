@@ -5,42 +5,87 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Daybook</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css">
 <style>
-.hero{padding:40px 0 8px}
-.hero h1{margin:0;font:700 clamp(30px,4vw,40px)/1.15 var(--sans);letter-spacing:-.025em}
-.hero p{margin:8px 0 0;color:var(--mute);font-size:16px}
-.sec{margin:36px 0 12px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.sec h2{margin:0;font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
-.pan{display:flex;flex-direction:column;gap:14px;padding:20px}
-.pan .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.pan .era{margin:0;font-size:13px;color:var(--mute)}
-.pan h3{margin:2px 0 0;font-size:24px;line-height:1.25;letter-spacing:-.02em}
-.pan h3 a{color:var(--ink);text-decoration:none}
-.pan h3 a:hover{text-decoration:underline;text-underline-offset:.15em}
-.pan .desc{margin:0;color:var(--mute);font-size:15px;line-height:1.55;word-break:keep-all}
-.badge{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--acc-soft);color:var(--acc)}
-.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
-.badge.off{background:var(--soft);color:var(--mute)}
-.badge.off::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
-.mn{display:flex;flex-wrap:wrap;gap:6px;margin:auto 0 0;padding:0;list-style:none}
-.mn a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
-.mn a:hover{background:var(--soft)}
-.more{min-height:40px}
-.foot{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* 첫 화면: 펼친 스프링 공책. 남색 잉크와 크림색 종이 두 색, 바탕은 남색 점무늬, 글꼴은 도스이야기 */
+@font-face{font-family:'DosStory';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/DOSIyagiMedium.woff2') format('woff2');font-weight:normal;font-display:swap}
+:root{color-scheme:light;--lcd:#efe8d4;--pg:#efe8d4;--ink:#1f2b4a;--mid:#4d5878;--dot:#8d93a8;--px:'DosStory',ui-monospace,monospace}
+html,body{background:#e9e1cc radial-gradient(var(--ink) .8px,transparent .9px) 0 0/4px 4px}
+body{color:var(--ink);font-family:var(--px);-webkit-font-smoothing:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* 위 상태 줄: 창 제목 줄처럼 남색 띠에 이름 · 지금 시각 · 나가기 */
+.lcdbar{background:var(--ink);color:var(--pg);padding:6px max(16px,calc((100% - 1040px)/2 + 16px));display:flex;align-items:center;gap:14px}
+.lcdbar .home{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font-size:18px;letter-spacing:2px}
+.lcdbar .home::before{content:'';width:12px;height:12px;background:var(--pg)}
+.lcdbar .clock{margin-left:auto;font-size:26px;letter-spacing:2px}
+.lcdbar .out{min-height:40px;padding:0 12px;border:2px solid var(--pg);background:none;color:var(--pg);font:16px var(--px);cursor:pointer}
+.lcdbar .out:hover{background:var(--pg);color:var(--ink)}
+.lcdbar :focus-visible{outline-color:var(--pg)}
+
+/* 공책 */
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+.nb{display:flex;flex-wrap:wrap;background:var(--ink);padding:12px}
+.pg{flex:1 1 360px;min-width:0;background:var(--pg);padding:28px clamp(18px,3.5vw,36px) 36px;position:relative}
+.sp{flex:0 0 22px;background:var(--pg) repeating-linear-gradient(var(--pg) 0 8px,var(--ink) 8px 10px,var(--dot) 10px 16px,var(--ink) 16px 18px,var(--pg) 18px 24px);border-inline:3px solid var(--ink)}
+@media (max-width:760px){
+  .sp{flex:1 1 100%;height:22px;background-image:repeating-linear-gradient(90deg,var(--pg) 0 8px,var(--ink) 8px 10px,var(--dot) 10px 16px,var(--ink) 16px 18px,var(--pg) 18px 24px);border:0;border-block:3px solid var(--ink)}
+  .lcdbar .clock{font-size:20px}
+}
+.rib{position:absolute;top:0;left:22px;width:16px;height:34px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.fold{position:absolute;bottom:0;width:0;height:0;border-style:solid}
+.pg:first-child .fold{left:0;border-width:20px 0 0 20px;border-color:transparent transparent transparent var(--ink)}
+.pg:last-child .fold{right:0;border-width:20px 20px 0 0;border-color:transparent var(--ink) transparent transparent}
+
+.pg h1,.pg h2{margin:0;text-align:center;font-weight:normal;font-size:clamp(26px,3.6vw,34px);letter-spacing:3px;line-height:1.2}
+.pg .sub{margin:6px 0 0;text-align:center;color:var(--mid);font-size:15px}
+.pg hr{border:0;border-top:3px dotted var(--ink);margin:16px 0 20px}
+.sec{margin:0 0 14px;color:var(--mid);font-size:15px;display:flex;align-items:center;gap:8px}
+.sec::before{content:'';width:6px;height:16px;background:var(--ink)}
+
+/* 판 한 줄: 노래 목록처럼 번호 · 이름 · 점선 · 시대. 가리키면 검정 띠로 뒤집힌다 */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.row{display:flex;align-items:baseline;gap:8px;min-height:40px;padding:4px 8px;margin:0 -8px;text-decoration:none;font-size:20px}
+.row .no{color:var(--mid)}
+.row .ld{flex:1;min-width:12px;border-bottom:3px dotted var(--dot);transform:translateY(-5px)}
+.row small{font-size:14px;color:var(--mid)}
+.row:hover,.row:focus-visible{background:var(--ink);color:var(--lcd);outline:0}
+.row:hover .no,.row:hover small,.row:focus-visible .no,.row:focus-visible small{color:var(--lcd)}
+.row:hover .ld,.row:focus-visible .ld{border-color:var(--lcd)}
+.desc{margin:4px 0 0;color:var(--mid);font-size:14px;line-height:1.6;word-break:keep-all}
+.mn{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
+.mn a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;background:var(--ink);color:var(--pg);text-decoration:none;font-size:15px;border:2px solid var(--ink)}
+.mn a:hover{background:none;color:var(--ink)}
+.arc .mn a{background:none;color:var(--ink)}
+.arc .mn a:hover{background:var(--ink);color:var(--pg)}
+.today{margin:28px 0 0;text-align:right;color:var(--mid);font-size:14px}
+.empty{color:var(--mid);font-size:15px}
 </style>
 </head>
 <body>
-<div class="db-page">
-  <header class="hero">
-    <h1>Daybook</h1>
-    <p>레이너 볼프하임과 율리안 올리발렌의 하루를 모아두는 곳</p>
-  </header>
-  <main id="list"></main>
-  <p class="foot" id="today"></p>
+<div class="wrap">
+  <div class="nb">
+    <section class="pg" aria-labelledby="h-live">
+      <div class="rib" aria-hidden="true"></div>
+      <h1 id="h-live">DAYBOOK</h1>
+      <p class="sub">레이너 볼프하임과 율리안 올리발렌의 하루</p>
+      <hr>
+      <p class="sec">진행 중</p>
+      <ol class="list" id="live"></ol>
+      <div class="fold" aria-hidden="true"></div>
+    </section>
+    <div class="sp" aria-hidden="true"></div>
+    <section class="pg arc" aria-labelledby="h-arc">
+      <h2 id="h-arc">보관함</h2>
+      <p class="sub" id="arc-n"></p>
+      <hr>
+      <p class="sec">완결</p>
+      <ol class="list" id="arc"></ol>
+      <p class="today" id="today"></p>
+      <div class="fold" aria-hidden="true"></div>
+    </section>
+  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
@@ -48,27 +93,25 @@
 <script>
 (async () => {
 await DB.requireLogin();
-// 위 막대는 첫 화면이라 판 이름과 메뉴 없이 처음으로·로그아웃만
-const bar = document.createElement('header'); bar.className = 'dbbar';
-bar.innerHTML = '<div class="in"><a class="home" href="home.html" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><button type="button" class="out">로그아웃</button></div>';
+// 위 상태 줄: 첫 화면이라 판 메뉴 없이 이름 · 지금 시각(한국) · 나가기
+const kst = () => new Date(Date.now() + 9 * 3600e3);
+const bar = document.createElement('header'); bar.className = 'lcdbar';
+bar.innerHTML = '<a class="home" href="home.html" aria-current="page">DAYBOOK</a><span class="clock" id="clock" aria-label="지금 시각"></span><button type="button" class="out">나가기</button>';
 document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
-// 판 목록(config.js PANS)을 카드로 그린다. 진행 판은 위, 완결 판은 '보관함'에서 펼친다
+const tick = () => { const t = kst(); document.getElementById('clock').textContent = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'); };
+tick(); setInterval(tick, 15000);
+// 판 목록(config.js PANS): 진행 판은 왼쪽 쪽, 완결 판은 오른쪽 쪽(보관함)
 const PANS = (window.PANS || []).filter(p => p.menu && p.menu.length);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const live = PANS.filter(p => p.state !== '완결'), arc = PANS.filter(p => p.state === '완결');
-const card = p => `<article class="db-card pan">
-  <div class="hd"><div><p class="era">${esc(p.sub)}</p><h3><a href="${esc(p.menu[0][0])}">${esc(p.name)}</a></h3></div>
-  <span class="badge${p.state === '완결' ? ' off' : ''}">${p.state === '완결' ? '완결' : '진행 중'}</span></div>
+const item = (p, i) => `<li>
+  <a class="row" href="${esc(p.menu[0][0])}"><span class="no">${i + 1}.</span><span>${esc(p.name)}</span><span class="ld" aria-hidden="true"></span><small>${esc(p.sub)}</small></a>
   ${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
-  <ul class="mn" aria-label="${esc(p.name)} 메뉴">${p.menu.map(m => `<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></article>`;
-document.getElementById('list').innerHTML =
-  `<div class="sec"><h2>진행 중인 판</h2></div><div class="grid">${live.map(card).join('')}</div>` +
-  (arc.length ? `<div class="sec"><h2>보관함 · 완결 ${arc.length}</h2><button type="button" class="db-btn more" id="arcb" aria-expanded="false" aria-controls="arc">펼치기</button></div>
-  <div class="grid" id="arc" hidden>${arc.map(card).join('')}</div>` : '');
-const ab = document.getElementById('arcb');
-if (ab) ab.addEventListener('click', () => { const box = document.getElementById('arc'), on = box.hidden;
-  box.hidden = !on; ab.setAttribute('aria-expanded', String(on)); ab.textContent = on ? '접기' : '펼치기'; });
-const t = new Date(Date.now() + 9 * 3600e3), W = '일월화수목금토';
+  <ul class="mn" aria-label="${esc(p.name)} 메뉴">${p.menu.map(m => `<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></li>`;
+document.getElementById('live').innerHTML = live.length ? live.map(item).join('') : '<li class="empty">진행 중인 판이 없어요</li>';
+document.getElementById('arc').innerHTML = arc.length ? arc.map(item).join('') : '<li class="empty">아직 끝난 판이 없어요</li>';
+document.getElementById('arc-n').textContent = `끝난 판 ${arc.length}`;
+const t = kst(), W = '일월화수목금토';
 document.getElementById('today').textContent = `오늘 ${t.getUTCFullYear()}년 ${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 (${W[t.getUTCDay()]})`;
 })();
 </script>

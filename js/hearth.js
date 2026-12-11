@@ -64,6 +64,7 @@ function show() {
  $('#ttl').textContent = T[k][0]; $('#sub').textContent = T[k][1];
  document.title = `${T[k][0]} · 화로`;
  $('#main').innerHTML = D[k] ? V[k](D[k]) : `<p class="db-st">${esc(N[k])}이 아직 없어요</p>`;
+ document.querySelectorAll('.tabs a').forEach(a => a.dataset.k === k ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 show();
 addEventListener('hashchange', () => { show(); scrollTo(0, 0); });
