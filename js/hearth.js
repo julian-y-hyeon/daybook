@@ -32,7 +32,7 @@ const V = {
     <p class="tm">${esc(x.tm)}</p>
     <p class="who">${esc(ga(x.from))} ${esc(x.to)}에게</p>
     ${x.t && x.t.length ? `<div class="say">${x.t.map(t => `<p>“${esc(t)}”</p>`).join('')}</div>` : ''}
-    ${x.with ? `<p class="with">함께 보냄 · ${esc(x.with)}</p>` : ''}
+    ${x.with ? `<p class="with">함께 보냄 — ${esc(x.with)}</p>` : ''}
     ${x.none ? `<p class="nn">${esc(x.none)}</p>` : ''}
     <details class="base"><summary>바탕</summary><p>${esc(x.base)}</p></details>
    </article></li>`; }).join('')}</ol>${o.note ? `<p class="note-f">${esc(o.note)}</p>` : ''}`;
