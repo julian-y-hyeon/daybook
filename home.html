@@ -17,7 +17,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;background:rep
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--g);outline-offset:3px}
 .scr{min-height:100%;display:grid;place-items:center;padding:24px}
-.box{width:min(560px,100%)}
+.box{width:max-content;max-width:100%}
 .hd{margin:0 0 28px;color:var(--g2);font-size:15px}
 .hd b{color:var(--g)}
 .menu{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -45,14 +45,12 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 <div class="scr"><div class="box" id="box"></div></div>
-<button type="button" class="out" id="out">logout</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
 <script src="js/common.js"></script>
 <script>
 (async () => {
 await DB.requireLogin();
-document.getElementById('out').addEventListener('click', DB.logout);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PANS = (window.PANS || []).filter(p => p.menu && p.menu.length);
 // 갈래: config.js PANS의 group. 진행 판이 위, 완결 판이 아래
@@ -64,10 +62,8 @@ function draw() {
   const g = location.hash.slice(1), cur = G.find(x => x[0] === g);
   keys = {};
   if (!cur) {
-    box.innerHTML = `<p class="hd">DAYBOOK <b>v1.0</b> — 레이너 볼프하임과 율리안 올리발렌의 하루</p>
-    <ol class="menu">${G.map(([k, n, href], i) => { const to = href || '#' + k; keys[i + 1] = to; const c = panList(k).length;
-      return `<li><a href="${esc(to)}">${i + 1}. ${esc(n)} <small>(${c})</small></a></li>`; }).join('')}</ol>
-    <p class="prompt">select&gt;<span class="cur" aria-hidden="true"></span></p>`;
+    box.innerHTML = `<ol class="menu">${G.map(([k, n, href], i) => { const to = href || '#' + k; keys[i + 1] = to;
+      return `<li><a href="${esc(to)}">${i + 1}. ${esc(n)}</a></li>`; }).join('')}</ol>`;
   } else {
     const L = panList(g);
     box.innerHTML = `<p class="hd">DAYBOOK &gt; <b>${cur[1]}</b></p>
