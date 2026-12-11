@@ -1,8 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&display=swap');
 /* Fantasy 갈래 옷(서약·화로가 같이 입는다): 검은 가죽 표지에 은박. fantasy.html과 같은 결.
    common.js가 <html data-pan="판">을 붙이므로, 편지·소식지·캘린더처럼 여러 판이 같이 쓰는 화면에서도 Fantasy 판일 때만 입는다.
    화면 제목·위 막대·탭은 카페24 클래식타입, 본문 안 제목·숫자는 함렛, 본문은 리디바탕, 소식지 기사 제목은 조선100년체. 화로 칸 모양은 css/hearth.css */
 @font-face{font-family:'Cafe24Classictype';src:url('../fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Hahmlet';src:url('../fonts/hahmlet-semibold.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'RIDIBatang';src:url('../fonts/ridibatang.woff2') format('woff2');font-display:swap}
 @font-face{font-family:'ChosunCentennial';src:url('../fonts/chosuncentennial.woff2') format('woff2');font-display:swap}
 :root:is([data-pan="fantasy"],[data-pan="julian"]){color-scheme:dark;
