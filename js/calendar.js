@@ -6,11 +6,14 @@ const pad=n=>String(n).padStart(2,'0');
 const DEFAULT_SUN={"1":["09:00","15:30"],"2":["08:00","16:30"],"3":["06:30","17:45"],"4":["05:00","19:30"],"5":["03:45","21:00"],"6":["03:00","22:00"],"7":["03:15","21:45"],"8":["04:30","20:30"],"9":["05:45","18:45"],"10":["07:00","17:00"],"11":["08:00","15:45"],"12":["09:15","15:15"],"10h":["07:30","16:30"]};
 const DEFAULT={v:2,savedAt:0,modern:{date:'2026-08-23',time:'',where:'',routines:[],sig:'',synced:'',sun:DEFAULT_SUN},
   fantasy:{era:'제국력',y:1123,m:11,d:1,time:'',where:'',routines:[],months:[['1월',31],['2월',28],['3월',31],['4월',30],['5월',31],['6월',30],['7월',31],['8월',31],['9월',30],['10월',31],['11월',30],['12월',31]],weekdays:[],sig:'',synced:'',sun:DEFAULT_SUN},
+  julian:{era:'제국력',y:1123,m:11,d:1,time:'',where:'',routines:[],sig:'',synced:''},
   hate:{date:'2026-02-12',time:'',where:'',routines:[],sig:'',synced:'',sun:DEFAULT_SUN},
-  events:{modern:{},fantasy:{},hate:{}}};
-// 세계 = 판. 판타지만 설정의 달 목록을 쓰고, 나머지(현대·hate)는 실제 달력(G)
-const WORLDS=['fantasy','modern','hate'];
-const G=w=>w!=='fantasy';
+  events:{modern:{},fantasy:{},julian:{},hate:{}}};
+// 세계 = 판. 판타지 세계(서약·화로)는 설정의 달 목록(S.fantasy.months·weekdays)을 같이 쓰고, 나머지(현대·hate)는 실제 달력(G)
+// 화로(julian)는 날짜·위치·일정만 따로 갖고, 달 목록과 해 시각은 서약(fantasy) 것을 쓴다
+const WORLDS=['fantasy','julian','modern','hate'];
+const FW=['fantasy','julian'],isF=w=>FW.includes(w);
+const G=w=>!isF(w);
 const WN=w=>((window.PANS||[]).find(x=>x.id===w)||{name:w}).name;
 // 캘린더는 메뉴에 캘린더가 있는 판만 보이고 읽는다(완결 판은 뺀다)
 const CALW=WORLDS.filter(w=>((window.PANS||[]).find(x=>x.id===w)||{menu:[]}).menu.some(m=>m[1]==='cal'));
@@ -37,7 +40,7 @@ const fSer=(y,m,d)=>{const M=F().months;let c=0;for(let i=0;i<m-1&&i<M.length;i+
 const fParse=k=>{const[y,m,d]=k.split('-').map(Number);return{y,m,d}};
 const fWd=n=>{const W=F().weekdays.length;return W?((n%W)+W)%W:0};
 const fLabel=k=>{const o=fParse(k),W=F().weekdays;return `${F().era} ${o.y}년 ${F().months[o.m-1]?.[0]??(o.m+'월')} ${o.d}일`+(W.length?` (${W[fWd(fSer(o.y,o.m,o.d))]})`:'')};
-const todayKey=w=>G(w)?S[w].date:`${F().y}-${F().m}-${F().d}`;
+const todayKey=w=>G(w)?S[w].date:`${S[w].y}-${S[w].m}-${S[w].d}`;
 const label=(w,k)=>k==='미정'?'날짜 미정':(G(w)?mLabel(k):fLabel(k));
 const sortVal=(w,k)=>k==='미정'?-1e15:G(w)?dn(k):(o=>fSer(o.y,o.m,o.d))(fParse(k));
 
@@ -91,7 +94,7 @@ function parseBoard(txt){
 }
 function applyBoard(o,keep){
   const w=o.w,X=S[w];
-  if(w==='fantasy'){if(o.m>X.months.length)throw new Error(`${o.m}월이 판타지 달 목록에 없어요.`);Object.assign(X,{era:o.era,y:o.y,m:o.m,d:o.d})}
+  if(isF(w)){if(o.m>F().months.length)throw new Error(`${o.m}월이 판타지 달 목록에 없어요.`);Object.assign(X,{era:o.era,y:o.y,m:o.m,d:o.d})}
   else X.date=mKey(o.y,o.m,o.d);
   Object.assign(X,{time:o.time,where:o.where,routines:o.routines,sig:o.sig,synced:new Date().toISOString().slice(0,10)});
   // 최근기억 일정은 지우지 않고 제목으로 맞춰 본다. 새 목록에 없는 것은 "목록에서 빠짐"(gone)으로 남긴다.
@@ -101,7 +104,7 @@ function applyBoard(o,keep){
   const put=(k,e)=>(E[k]||(E[k]=[])).push(e);
   const slots=o.events.map(e=>{
     const y=o.y+(e.mm<o.m-6?1:0);
-    const len=G(w)?mDays(y,e.mm):(X.months[e.mm-1]||[0,30])[1];
+    const len=G(w)?mDays(y,e.mm):(F().months[e.mm-1]||[0,30])[1];
     const d=e.dd==='end'?len:Math.min(e.dd,len);
     return{e,k:G(w)?mKey(y,e.mm,d):`${y}-${e.mm}-${d}`};
   });
@@ -127,7 +130,7 @@ function parseSun(txt){
   if(Object.keys(o).length<6)throw new Error('해 뜸~짐 줄을 찾지 못했어요');
   return o;
 }
-function sunOf(w,k){const T=S[w].sun;if(!T||!k||k==='미정')return null;const p=k.split('-').map(Number),m=p[1],d=p[2];return(d>=21&&T[m+'h'])||T[m]||null}
+function sunOf(w,k){const T=S[w].sun||(isF(w)?S.fantasy.sun:null);if(!T||!k||k==='미정')return null;const p=k.split('-').map(Number),m=p[1],d=p[2];return(d>=21&&T[m+'h'])||T[m]||null}
 const sunTxt=(w,k)=>{const x=sunOf(w,k);return x?`해 뜸 ${x[0]} · 해 짐 ${x[1]}`:''};
 
 /* 장기기억 추가 계획 블록 읽기 */
@@ -137,7 +140,7 @@ function parseLtm(txt){
   for(const l of body.split('[끝]')[0].split('\n').map(x=>x.trim()).filter(x=>x.includes('|'))){
     const c=l.split('|').map(x=>x.trim());if(c[0]==='세계')continue;
     if(c.length<8)throw new Error('칸 수가 모자라요: '+l.slice(0,40));
-    const w=c[0]==='현대'?'modern':c[0]==='판타지'?'fantasy':c[0]==='hate'?'hate':null;if(!w)throw new Error('세계는 판타지·현대·hate 중 하나여야 해요: '+c[0]);
+    const w=c[0]==='현대'?'modern':c[0]==='판타지'||c[0]==='서약'?'fantasy':c[0]==='화로'?'julian':c[0]==='hate'?'hate':null;if(!w)throw new Error('세계는 판타지(서약)·화로·현대·hate 중 하나여야 해요: '+c[0]);
     items.push({w,date:c[1],time:c[2],title:c[3],codes:c[4],status:c[5]==='추가함'?'추가함':'추가 예정',dest:c[6],basis:c.slice(7).join(' | ')});
   }
   if(!items.length)throw new Error('항목 줄이 없어요.');
@@ -145,7 +148,7 @@ function parseLtm(txt){
 }
 function ltmKey(w,s){
   s=(s||'').trim();if(!s||s==='미정')return['미정',''];
-  const cur=G(w)?S[w].date.split('-').map(Number):[F().y,F().m,F().d];
+  const cur=G(w)?S[w].date.split('-').map(Number):[S[w].y,S[w].m,S[w].d];
   const mk=(y,m,d)=>G(w)?mKey(y,m,d):`${y}-${m}-${d}`;
   const len=(y,m)=>G(w)?mDays(y,m):(F().months[m-1]||[0,30])[1];
   const yOf=m=>cur[0]+(m<cur[1]-6?1:0);
@@ -168,7 +171,7 @@ function applyLtm(o,all){
 }
 
 /* GitHub 커넥터로 최근기억 직접 읽기 (읽기만 함) */
-const GH={files:[['fantasy','reiner-fantasy/memory/레이너_최근기억.md','board'],['fantasy','reiner-fantasy/memory/레이너_고정기억.md','sun'],['all','studio/daybook/calendar.md','ltm']]};
+const GH={files:[['fantasy','reiner-fantasy/memory/레이너_최근기억.md','board'],['fantasy','reiner-fantasy/memory/레이너_고정기억.md','sun'],['julian','julian-fantasy/memory/율리안_최근기억.md','board'],['all','studio/daybook/calendar.md','ltm']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
 const goneN=()=>CALW.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(isGone).length,0);
@@ -186,7 +189,7 @@ async function syncGitHub(byUser){
     try{
       if(kind==='ltm'){if(tx!==S.ltmSrc){applyLtm(parseLtm(tx),true);S.ltmSrc=tx;changed=true;got.push('장기기억 계획 새로 반영')}continue}
       if(kind==='sun'){const o=parseSun(tx);if(JSON.stringify(o)!==JSON.stringify(S[w].sun||null)){S[w].sun=o;changed=true;got.push(wn+' 해 시각 새로 반영')}continue}
-      const o=parseBoard(tx);if(G(o.w)&&G(w))o.w=w;if(o.w!==w)throw new Error('세계가 맞지 않아요');
+      const o=parseBoard(tx);if(G(o.w)&&G(w)||isF(o.w)&&isF(w))o.w=w;if(o.w!==w)throw new Error('세계가 맞지 않아요');
       if(S[w].sig!==o.sig){applyBoard(o,true);changed=true;got.push(wn+' 새로 반영')}else got.push(wn+' 그대로')}
     catch(x){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+x.message)}
   }
@@ -236,8 +239,8 @@ function listItems(){
 function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${G(x)?cityIcon:moonIcon}<span><small>${esc(WN(x))} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
 function render(){
   const w=V.world,P=V[w];
-  document.body.className=w==='fantasy'?'fan':'';
-  if(w==='fantasy'&&P.m>F().months.length)P.m=F().months.length;
+  document.body.className=isF(w)?'fan':'';
+  if(isF(w)&&P.m>F().months.length)P.m=F().months.length;
   const title=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
   const syn=CALW.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
   $('#app').innerHTML=`<div class="wrap">
@@ -352,7 +355,7 @@ document.addEventListener('click',async e=>{
   else if(t.id==='cancel')$('#ed').close();
   else if(t.id==='scancel')$('#sd').close();
   else if(t.id==='ghgo')syncGitHub(true);
-  else if(t.id==='memgo'){try{const tx=$('#mem').value,msg=tx.includes('[볼프하임 캘린더 업데이트]')?applyLtm(parseLtm(tx)):applyBoard((o=>{if(G(o.w))o.w=G(V.world)?V.world:'modern';return o})(parseBoard(tx)));$('#sd').close();setStatus(msg);commit();setStatus(msg)}catch(x){$('#memm').textContent=x.message||'읽지 못했어요.'}}
+  else if(t.id==='memgo'){try{const tx=$('#mem').value,msg=tx.includes('[볼프하임 캘린더 업데이트]')?applyLtm(parseLtm(tx)):applyBoard((o=>{if(G(o.w))o.w=G(V.world)?V.world:'modern';else o.w=isF(V.world)?V.world:'fantasy';return o})(parseBoard(tx)));$('#sd').close();setStatus(msg);commit();setStatus(msg)}catch(x){$('#memm').textContent=x.message||'읽지 못했어요.'}}
   else if(t.id==='del'){if(!delArm){delArm=true;t.textContent='한 번 더 누르면 삭제';return}
     const{w,k,id}=edCtx,arr=S.events[w][k]||[];S.events[w][k]=arr.filter(x=>x.id!==id);if(!S.events[w][k].length)delete S.events[w][k];$('#ed').close();commit()}
   else if(t.id==='copy'){try{await navigator.clipboard.writeText($('#bk').value);$('#bkm').textContent='복사했어요.'}catch(x){$('#bk').select();$('#bkm').textContent='자동 복사가 막혀 있어요. 선택된 텍스트를 직접 복사해 주세요.'}}

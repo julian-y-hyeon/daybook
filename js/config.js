@@ -17,7 +17,7 @@ window.PANS = [
   { id: 'fantasy', group: 'fantasy', name: '서약', sub: '제국력 1123년 · 레이너', state: '진행', desc: '레이너가 율리안에게 쓰고 부치지 않은 편지와 둘의 캘린더',
     menu: [['calendar.html#fantasy', 'cal', '캘린더'], ['letters.html?p=fantasy', 'letter', '편지']] },
   { id: 'julian', group: 'fantasy', name: '화로', sub: '제국력 1123년 · 율리안', state: '진행', desc: '북부에 온 율리안이 보고, 기다리고, 적어 둔 것들',
-    menu: [['hearth.html?p=julian', 'disp', '전언함'], ['hearth.html?p=julian#meals', 'meal', '끼니 장부'], ['hearth.html?p=julian#clues', 'clue', '단서 수첩'], ['hearth.html?p=julian#firsts', 'first', '처음 연표'], ['letters.html?p=julian', 'letter', '편지'], ['news.html?p=julian', 'news', '소식지']] },
+    menu: [['calendar.html#julian', 'cal', '캘린더'], ['hearth.html?p=julian', 'disp', '전언함'], ['hearth.html?p=julian#meals', 'meal', '끼니 장부'], ['hearth.html?p=julian#clues', 'clue', '단서 수첩'], ['hearth.html?p=julian#firsts', 'first', '처음 연표'], ['letters.html?p=julian', 'letter', '편지'], ['news.html?p=julian', 'news', '소식지']] },
   { id: 'divorce', group: 'modern', name: '파경', sub: '2026년 · 레이너', state: '진행', desc: '결혼 5년 차, 율리안 휴대폰의 문자와 전화, 바깥 기사',
     menu: [['phone.html?p=divorce#messages', 'msg', '문자'], ['phone.html?p=divorce#calls', 'call', '전화'], ['news.html?p=divorce', 'news', '기사']] },
   { id: 'campus', group: 'game', name: '캠퍼스', sub: '2027년 봄 · 레이너', state: '완결',
