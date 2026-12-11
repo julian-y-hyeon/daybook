@@ -86,10 +86,6 @@
 
   // 판 표시: <html data-pan="판">. css/journal.css처럼 판마다 옷을 갈아입히는 데 쓴다
   document.documentElement.dataset.pan = pan();
-  // 화로의 해진 종이 가장자리에 쓰는 SVG 거름(css/journal.css의 #jr-rough)
-  if (pan() === 'julian') document.addEventListener('DOMContentLoaded', () => {
-    document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="jr-rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="3" seed="11"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>');
-  });
 
   window.DB = { sb, requireLogin, loadDoc, saveDoc, readRepo, logout, nav, pan, src };
 })();
