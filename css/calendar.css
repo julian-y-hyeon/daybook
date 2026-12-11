@@ -13,7 +13,7 @@ body{transition:background-color .35s,color .35s}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
 h1{font:700 clamp(28px,4vw,40px)/1.05 var(--hd);margin:0;text-wrap:balance}
 .tabs{display:flex;gap:4px;background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px}
-.tabs button{border:0;background:none;color:var(--mute);font:600 15px/1 'IBM Plex Sans KR',sans-serif;padding:0 20px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button{border:0;background:none;color:var(--mute);font:600 15px/1 var(--sans);padding:0 20px;border-radius:999px;cursor:pointer;min-height:44px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .today.one{grid-template-columns:minmax(0,1fr)}
@@ -25,7 +25,7 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 var(--hd);margin:0;text-wrap:balance}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .nav,.seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .nav h2{font:700 clamp(20px,2.6vw,26px)/1.15 var(--hd);margin:0 6px;text-align:center}
-.btn,.ic,.seg button{min-height:44px;border:1px solid var(--line);background:var(--cell);color:var(--ink);border-radius:10px;padding:0 14px;font:600 15px 'IBM Plex Sans KR',sans-serif;cursor:pointer}
+.btn,.ic,.seg button{min-height:44px;border:1px solid var(--line);background:var(--cell);color:var(--ink);border-radius:10px;padding:0 14px;font:600 15px var(--sans);cursor:pointer}
 .ic{width:44px;padding:0;font-size:22px;line-height:1}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
@@ -62,7 +62,7 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border
 dialog::backdrop{background:#0008}
 dialog h3{font:700 22px/1.2 var(--hd);margin:0 0 4px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin-bottom:10px}
-input,textarea{font:16px 'IBM Plex Sans KR',sans-serif;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input,textarea{font:16px var(--sans);color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
 textarea{resize:vertical}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -78,7 +78,7 @@ legend{font-weight:700;padding:0 6px;color:var(--ink)}
 .tag{display:inline-block;font-size:13px;color:var(--acc2);margin-left:6px;font-weight:600}
 .ghline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 20px;color:var(--mute);font-size:14px}
 .ghline .btn{min-height:36px;font-size:14px;padding:0 12px}
-select{font:16px 'IBM Plex Sans KR',sans-serif;color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+select{font:16px var(--sans);color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
 .chip.ltm{background:color-mix(in srgb,var(--acc) 24%,transparent)}
 .chip.done{background:transparent;outline:1px dashed var(--mute);outline-offset:-1px;text-decoration:line-through;color:var(--mute)}
 .dots i{background:var(--acc2)}.dots i.l{background:var(--acc)}

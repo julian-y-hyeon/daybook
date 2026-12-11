@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Hahmlet:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600&display=swap');
 /* Fantasy 갈래 옷(서약·화로가 같이 입는다): 검은 가죽 표지에 은박. fantasy.html과 같은 결.
    common.js가 <html data-pan="판">을 붙이므로, 편지·소식지·캘린더처럼 여러 판이 같이 쓰는 화면에서도 Fantasy 판일 때만 입는다.
    화면 제목·위 막대·탭은 카페24 클래식타입, 본문 안 제목·숫자는 함렛, 본문은 리디바탕, 소식지 기사 제목은 조선100년체. 화로 칸 모양은 css/hearth.css */
@@ -8,7 +8,7 @@
 :root:is([data-pan="fantasy"],[data-pan="julian"]){color-scheme:dark;
   --bg:#0b0b0c;--bg2:#121214;--card:#161719;--soft:#1c1d20;--ink:#c3c7cd;--hi:#eceef1;--mute:#80858e;--memo:#a7b2c4;--line:#2e3035;--line2:#5a5e66;
   --acc:#dfe2e6;--acc-bg:#c9ccd1;--acc-soft:#25272b;--on-acc:#0b0b0c;--ok:#a9c2b2;--warn:#d8c9a0;--shadow:none;
-  --title:'Cafe24Classictype','Gowun Batang',serif;--head:'Hahmlet','Gowun Batang',serif;--ser:'RIDIBatang','Gowun Batang','Noto Serif KR',serif;--news:'ChosunCentennial','RIDIBatang',serif;--sans:var(--ser);--serif:var(--ser);
+  --title:'Cafe24Classictype',serif;--head:'Hahmlet','RIDIBatang',serif;--ser:'RIDIBatang','Noto Serif KR',serif;--news:'ChosunCentennial','RIDIBatang',serif;--sans:var(--ser);--serif:var(--ser);
   --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   /* 표지 한 장: 바탕 · 두 겹 은 테 · 네 귀 장식 */
   --sheet:var(--grain),radial-gradient(ellipse at 50% 30%,#1a1b1d 0%,var(--bg2) 70%,#09090a 100%);
