@@ -2,7 +2,7 @@
 선택지 판(캠퍼스·오메가): 미연시풍. 맨 아래 '8비트 창' 묶음이 겉모양을 덮어쓴다(분홍 격자 바탕, 파란 테 창, 도스이야기 글꼴). 호감도(하트 게이지와 그래프), 앨범(특별 장면 칸), 선택 기록(응답마다 나온 선택지와 고른 것).
 분홍 하트, 반투명 대사창, 이름표. 밝은/어두운 모드를 따른다.
 */
-/* 색 변수(--sub·--box·--pink 들)는 css/pixel.css */
+/* 색 변수(--sub·--box·--pink 들)는 css/game.css */
 *{box-sizing:border-box;min-width:0}
 body{word-break:keep-all;overflow-wrap:anywhere}
 a{color:inherit}
@@ -114,7 +114,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 
 
 /* ───────── 8비트 창: 분홍 격자 바탕 위에 파란 테 창. 창마다 제목 줄(파일 이름)과 단추 셋. 글꼴은 도스이야기 하나 ───────── */
-/* 색·글꼴·바탕·위 막대·창 단추는 css/pixel.css(Game 갈래가 같이 입는 옷) */
+/* 색·글꼴·바탕·위 막대·창 단추는 css/game.css(Game 갈래가 같이 입는 옷) */
 /* 머리 */
 .kick{font-size:clamp(30px,5vw,44px);letter-spacing:.04em;color:var(--blu);text-shadow:3px 3px 0 #fff}
 .kick small{font-size:15px;letter-spacing:.1em;color:var(--blu);margin-top:8px}

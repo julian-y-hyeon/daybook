@@ -93,7 +93,7 @@
   // 여러 갈래가 같이 쓰는 화면의 Google 글꼴(<meta name="db-fonts">)은 제 글꼴을 가진 Fantasy 판이 아닐 때만 받는다
   const gf = document.querySelector('meta[name="db-fonts"]');
   if (gf && (panOf(pan()) || {}).group !== 'fantasy') { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = gf.content; document.head.append(l); }
-  // 판 표시: <html data-pan="판">. css/journal.css처럼 판마다 옷을 갈아입히는 데 쓴다
+  // 판 표시: <html data-pan="판">. css/fantasy.css처럼 판마다 옷을 갈아입히는 데 쓴다
   document.documentElement.dataset.pan = pan();
 
   window.DB = { sb, requireLogin, loadDoc, saveDoc, readRepo, logout, nav, pan, src };
