@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko" data-pan="modern" style="visibility:hidden">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Modern · Daybook</title>
+<link rel="preload" href="fonts/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/modern.css">
+<style>
+/* Modern 메인: 휴대폰 잠금 화면. 큰 시계(한국 시각) 아래 판마다 알림 카드 한 장.
+   카드에는 마지막 문자(phone.json)와 그 판 메뉴를 둥근 네모 앱 아이콘으로 둔다 */
+body{min-height:100vh;background:
+  radial-gradient(1200px 700px at 15% -10%,#cfe0ff 0%,transparent 60%),
+  radial-gradient(900px 700px at 110% 20%,#e4dcff 0%,transparent 55%),
+  radial-gradient(900px 600px at 50% 120%,#d6f0ff 0%,transparent 60%),#eef1f7}
+.lock{max-width:460px;margin:0 auto;padding:30px 16px 64px;text-align:center}
+.date{margin:0;font-size:19px;font-weight:600;color:#3b4252}
+.clock{margin:0;font-size:clamp(84px,24vw,112px);line-height:1;font-weight:700;letter-spacing:-.04em;color:#1c2230;font-variant-numeric:tabular-nums}
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:34px;text-align:left}
+.noti{background:rgba(255,255,255,.68);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);border:1px solid rgba(255,255,255,.7);border-radius:24px;box-shadow:0 10px 30px -18px rgba(15,23,42,.35);padding:14px 16px 16px}
+.nhead{display:flex;align-items:center;gap:8px;color:#4b5563;text-decoration:none;font-size:13px}
+.nhead b{color:#111318;font-size:15px;font-weight:600}
+.nhead time{margin-left:auto}
+.tag{padding:1px 7px;border-radius:999px;background:rgba(17,19,24,.07);font-size:11px;font-weight:600;color:#4b5563}
+.tag.on{background:#0a7cff;color:#fff}
+.nbody{display:block;margin-top:8px;color:#111318;text-decoration:none}
+.nbody b{font-size:15px;font-weight:600}
+.nbody p{margin:2px 0 0;font-size:15px;line-height:1.45;color:#2b313c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.nsub{margin:8px 0 0;font-size:13px;color:#6b7280;word-break:keep-all}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(17,19,24,.08);list-style:none}
+.apps a{display:flex;flex-direction:column;align-items:center;gap:6px;color:#2b313c;text-decoration:none;font-size:12px;font-weight:500}
+/* 앱 아이콘: 둥근 네모 */
+.ic{display:grid;place-items:center;width:54px;height:54px;border-radius:14px;color:#fff;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08),0 4px 10px -6px rgba(15,23,42,.45)}
+.ic svg{width:60%;height:60%}
+.ic.sm{width:22px;height:22px;border-radius:6px;box-shadow:none}
+.ic.msg{background:linear-gradient(160deg,#4aa3ff,#0a6cff)}
+.ic.call{background:linear-gradient(160deg,#5ee08a,#1fa855)}
+.ic.news{background:linear-gradient(160deg,#ff8a7a,#e2463b)}
+.ic.end{background:linear-gradient(160deg,#ffd76a,#f2a516)}
+.apps a:hover .ic,.apps a:focus-visible .ic{filter:brightness(1.06)}
+.apps a:active .ic{transform:scale(.96)}
+.st{margin-top:18px;color:#6b7280;font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main class="lock">
+ <p class="date" id="date"></p>
+ <p class="clock" id="clock" aria-label="지금 시각"></p>
+ <section class="stack" id="stack" aria-label="판"></section>
+ <p class="st" id="st" aria-live="polite"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(async () => {
+await DB.requireLogin();
+document.documentElement.dataset.pan = 'modern';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G = (window.GROUPS || []).find(g => g.id === 'modern') || { name: 'Modern' };
+// 위 막대: 처음으로 · 갈래 이름 · 로그아웃
+const bar = document.createElement('header'); bar.className = 'dbbar';
+bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">로그아웃</button></div>`;
+document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
+// 잠금 화면 시계: 한국 시각
+const W = '일월화수목금토';
+const tick = () => { const t = new Date(Date.now() + 9 * 3600e3);
+  document.getElementById('clock').textContent = String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0');
+  document.getElementById('date').textContent = `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일 ${W[t.getUTCDay()]}요일`; };
+tick(); setInterval(tick, 15000);
+// 앱 아이콘(둥근 네모 안 흰 선 그림): 메뉴 키(config.js)로 고른다
+const ICON = {
+  msg: '<svg viewBox="0 0 24 24"><path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 2.1 1.2 4 3.1 5.3L6 20l3.8-2c.7.2 1.4.2 2.2.2 4.7 0 8.5-3 8.5-6.9S16.7 4.5 12 4.5z" fill="currentColor"/></svg>',
+  call: '<svg viewBox="0 0 24 24"><path d="M7.2 3.8 9.6 6.6c.5.6.5 1.4 0 2l-1.2 1.3a10.6 10.6 0 0 0 5.7 5.7l1.3-1.2c.6-.5 1.4-.5 2 0l2.8 2.4c.6.5.7 1.4.2 2l-1.4 1.6c-.6.7-1.6 1-2.5.7C10.8 19.6 4.4 13.2 2.9 7.5c-.3-.9 0-1.9.7-2.5l1.6-1.4c.6-.5 1.5-.4 2 .2z" fill="currentColor"/></svg>',
+  news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 9h8M8 12.5h8M8 16h5"/></svg>',
+  end: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7.5L18 7v13.5H7z"/><path d="M14.5 3.5V7H18M9.5 11h6M9.5 14h6M9.5 17h4"/></svg>'
+};
+const icon = (k, sm) => `<span class="ic ${k}${sm ? ' sm' : ''}" aria-hidden="true">${ICON[k] || ICON.msg}</span>`;
+// Modern 갈래 판: 진행 판이 위
+const L = (window.PANS || []).filter(p => p.group === 'modern' && p.menu && p.menu.length).sort((a, b) => (a.state === '완결') - (b.state === '완결'));
+// 마지막 문자: phone.json의 log에서 마지막 묶음의 마지막 말풍선과 그 앞 구분선 날짜
+const last = o => { if (!o || !Array.isArray(o.log)) return null;
+  let who = null, text = '', day = '';
+  for (const x of o.log) { if (x.d) day = x.d; if (x.t && x.t.length) { who = x.f; text = x.t[x.t.length - 1]; } }
+  return text ? { who: who === 'me' ? '나' : (o.name || '도련님'), text, day, tm: o.status || '' } : null; };
+const card = (p, o) => { const m = last(o), first = p.menu[0][0], msg = (p.menu.find(x => x[1] === 'msg') || p.menu[0])[0];
+  return `<article class="noti" aria-label="${esc(p.name)}">
+  <a class="nhead" href="${esc(first)}">${icon('msg', true)}<b>${esc(p.name)}</b><span class="tag${p.state === '완결' ? '' : ' on'}">${p.state === '완결' ? '완결' : '진행 중'}</span>${m ? `<time>${esc(m.day ? m.day.replace(/\s*\(.*\)/, '') : '')} ${esc(m.tm)}</time>` : ''}</a>
+  ${m ? `<a class="nbody" href="${esc(msg)}"><b>${esc(m.who)}</b><p>${esc(m.text)}</p></a>` : ''}
+  <p class="nsub">${esc(p.sub)}${p.desc ? ' · ' + esc(p.desc) : ''}</p>
+  <ul class="apps">${p.menu.map(x => `<li><a href="${esc(x[0])}">${icon(x[1])}${esc(x[2])}</a></li>`).join('')}</ul></article>`; };
+const box = document.getElementById('stack'), st = document.getElementById('st');
+box.innerHTML = L.map(p => card(p, null)).join('');
+try {
+  const paths = L.map(p => `studio/daybook/${p.id}/phone.json`);
+  const res = await DB.readRepo(paths);
+  box.innerHTML = L.map((p, i) => { let o = null; try { const tx = res.files && res.files[paths[i]]; o = tx ? JSON.parse(tx) : null; } catch (e) {} return card(p, o); }).join('');
+} catch (e) { st.textContent = '마지막 문자를 불러오지 못했어요: ' + (e.message || e); }
+})();
+</script>
+</body>
+</html>

@@ -33,6 +33,6 @@ window.PANS = [
 // 갈래: 첫 화면 콘솔의 세 줄. href가 있는 갈래는 제 메인 화면으로 가고(그 판 위 막대에도 갈래 이름이 붙는다), 없으면 콘솔 안에서 판을 펼친다.
 window.GROUPS = [
   { id: 'fantasy', name: 'Fantasy', href: 'fantasy.html' },
-  { id: 'modern', name: 'Modern' },
+  { id: 'modern', name: 'Modern', href: 'modern.html' },
   { id: 'game', name: 'Game', href: 'game.html' }
 ];
