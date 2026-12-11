@@ -3,22 +3,19 @@
 /* 색·글꼴·위 막대·머리·바랜 종이 변수는 css/journal.css */
 .kick{margin:0 0 6px;font:15px var(--title);letter-spacing:.1em;color:var(--mute)}
 
-/* 일지: 가죽 테 안의 종이 한 장, 오른쪽에 색인 탭 */
-.book{display:grid;grid-template-columns:minmax(0,1fr) 46px;background:#3a2a1c;border:1px solid #55432f;border-radius:10px;padding:14px 0 14px 14px}
-.paper{position:relative;background:var(--paper);color:var(--pink);border-radius:3px;padding:clamp(22px,4vw,40px) clamp(18px,4vw,44px) clamp(28px,4vw,44px) clamp(40px,6vw,64px);min-height:60vh;
+/* 일지: 종이 한 장, 오른쪽에 색인 탭 */
+.book{display:grid;grid-template-columns:minmax(0,1fr) 46px}
+.paper{position:relative;background:var(--paper);color:var(--pink);border-radius:3px;padding:clamp(22px,4vw,40px) clamp(18px,4vw,44px) clamp(28px,4vw,44px);min-height:60vh;
   --ink:var(--pink);--mute:var(--pmute);--line:var(--pline);--line2:var(--pline);--card:var(--paper);--soft:var(--paper2)}
-/* 왼쪽 고리 묶음 */
-.paper::after{content:'';position:absolute;left:14px;top:24px;bottom:24px;width:22px;pointer-events:none;background:radial-gradient(circle at 7px 7px,#2a1d12 0 4px,#7a6446 4px 6px,transparent 6.5px) 0 0/14px 64px repeat-y,linear-gradient(rgba(142,43,43,.35),rgba(142,43,43,.35)) 20px 0/1px 100% no-repeat}
 .paper .db-st{color:var(--pmute);font-family:var(--type)}
 
 .paper{grid-column:1;grid-row:1}
 .tabs{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:6px;padding-top:28px}
 @media (max-width:720px){
-  .book{grid-template-columns:minmax(0,1fr);padding:0 10px 10px}
+  .book{grid-template-columns:minmax(0,1fr)}
   .tabs{grid-column:1;grid-row:1;flex-direction:row;padding:10px 0 0;gap:4px;overflow-x:auto}
   .paper{grid-row:2}
-  .paper{border-radius:0 0 3px 3px;padding-left:44px}
-  .paper::after{left:10px}
+  .paper{border-radius:0 0 3px 3px}
 }
 
 /* 종이 위 공통 글씨 */
