@@ -49,9 +49,9 @@
 await DB.requireLogin();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const G = (window.GROUPS || []).find(g => g.id === 'game') || { name: 'Game' };
-// 위 막대: 처음으로 · 갈래 이름 · 로그아웃(판 메뉴는 창 안에)
+// 위 막대: 처음으로 · 갈래 이름 · logout(판 메뉴는 창 안에)
 const bar = document.createElement('header'); bar.className = 'dbbar';
-bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">로그아웃</button></div>`;
+bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a><span class="pan">${esc(G.name)}</span><button type="button" class="out">logout</button></div>`;
 document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', DB.logout);
 
 // Game 갈래 판: 진행 판이 위
