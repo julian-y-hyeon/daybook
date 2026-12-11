@@ -1,122 +1,98 @@
-/* 일지 옷: 화로(율리안 판) 화면이 같이 입는 모양. 어두운 가죽 바탕, 바랜 종이, 타자기 글꼴 하나.
-   common.js가 <html data-pan="판">을 붙이므로, 편지·소식지처럼 여러 판이 같이 쓰는 화면에서도 화로일 때만 입는다.
-   화로 전용 칸(전언함·장부·수첩·연표)은 css/hearth.css. */
-@font-face{font-family:'KFTypewriter';src:url('../fonts/kftypewriter.woff2') format('woff2');font-display:swap}
-:root[data-pan="julian"]{color-scheme:dark;
-  --bg:#1a1511;--card:#2a221a;--soft:#2a221a;--ink:#e9dcc0;--mute:#a8957a;--line:#3a2e22;--line2:#55432f;
-  --acc:#d9a35a;--acc-bg:#8e2b2b;--acc-soft:#3b2a1c;--on-acc:#f3e7cf;--shadow:none;
-  /* 글꼴은 타자기 하나. 제목·메모·위 막대도 같은 글꼴을 쓰고, 메모는 파란 잉크로만 가른다 */
-  --type:'KFTypewriter','Courier New',monospace;
-  --title:var(--type);--hand:var(--type);--sans:var(--type);--serif:var(--type);
-  /* 종이 위 색 */
-  --paper:#ebe1cf;--paper2:#e2d6c1;--pink:#34302b;--pmute:#7a6446;--pline:#c6b48f;--red:#8e2b2b;--blue:#2b2a4a;
-  /* 낡은 종이: 잔 결과 가장자리만 살짝 짙게. 얼룩·자국·해진 끝은 쓰지 않는다 */
-  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .24  0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
-  --aged:var(--grain),radial-gradient(ellipse at 50% 50%,transparent 62%,rgba(150,118,76,.14) 90%,rgba(130,98,60,.24) 100%),var(--paper);
-  --burn:inset 0 0 0 1px rgba(150,120,80,.18),inset 0 0 36px rgba(150,118,76,.16)}
-:root[data-pan="julian"],[data-pan="julian"] body{background-color:var(--bg)}
-[data-pan="julian"] body{background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px);background-size:5px 5px;word-spacing:-.35em}
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap');
+/* Fantasy 갈래 옷(서약·화로가 같이 입는다): 검은 가죽 표지에 은박. fantasy.html과 같은 결.
+   common.js가 <html data-pan="판">을 붙이므로, 편지·소식지·캘린더처럼 여러 판이 같이 쓰는 화면에서도 Fantasy 판일 때만 입는다.
+   제목 카페24 클래식타입, 본문 고운바탕. 화로 칸 모양은 css/hearth.css */
+@font-face{font-family:'Cafe24Classictype';src:url('../fonts/cafe24classictype.woff2') format('woff2');font-display:swap}
+:root:is([data-pan="fantasy"],[data-pan="julian"]){color-scheme:dark;
+  --bg:#0b0b0c;--bg2:#121214;--card:#161719;--soft:#1c1d20;--ink:#c3c7cd;--hi:#eceef1;--mute:#80858e;--memo:#a7b2c4;--line:#2e3035;--line2:#5a5e66;
+  --acc:#dfe2e6;--acc-bg:#c9ccd1;--acc-soft:#25272b;--on-acc:#0b0b0c;--ok:#a9c2b2;--warn:#d8c9a0;--shadow:none;
+  --title:'Cafe24Classictype','Gowun Batang',serif;--ser:'Gowun Batang','Noto Serif KR',serif;--sans:var(--ser);--serif:var(--ser);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  /* 표지 한 장: 바탕 · 두 겹 은 테 · 네 귀 장식 */
+  --sheet:var(--grain),radial-gradient(ellipse at 50% 30%,#1a1b1d 0%,var(--bg2) 70%,#09090a 100%);
+  --frame:inset 0 0 0 10px var(--bg2),inset 0 0 0 11px #7d828b,inset 0 0 0 15px var(--bg2),inset 0 0 0 16px #3a3d42,0 16px 48px rgba(0,0,0,.55);
+  --corners:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23b9bdc4' stroke-width='1.1' stroke-linecap='round'><g transform=''><path d='M4 70V4h66'/><path d='M10 70V10h60' stroke-width='.7'/><path d='M10 10q14 3 18 18q-14-4-18-18z' fill='%23b9bdc4' fill-opacity='.3'/><path d='M14 44c9 0 10-14 20-14c8 0 8 9 2 10c-4 0-5-5-1-6'/><path d='M44 14c0 9-14 10-14 20c0 8 9 8 10 2c0-4-5-5-6-1'/><circle cx='21' cy='21' r='1.8' fill='%23b9bdc4'/><circle cx='56' cy='10' r='1.2' fill='%23b9bdc4'/><circle cx='10' cy='56' r='1.2' fill='%23b9bdc4'/></g></svg>") 16px 16px/60px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23b9bdc4' stroke-width='1.1' stroke-linecap='round'><g transform='translate(72 0) scale(-1 1)'><path d='M4 70V4h66'/><path d='M10 70V10h60' stroke-width='.7'/><path d='M10 10q14 3 18 18q-14-4-18-18z' fill='%23b9bdc4' fill-opacity='.3'/><path d='M14 44c9 0 10-14 20-14c8 0 8 9 2 10c-4 0-5-5-1-6'/><path d='M44 14c0 9-14 10-14 20c0 8 9 8 10 2c0-4-5-5-6-1'/><circle cx='21' cy='21' r='1.8' fill='%23b9bdc4'/><circle cx='56' cy='10' r='1.2' fill='%23b9bdc4'/><circle cx='10' cy='56' r='1.2' fill='%23b9bdc4'/></g></svg>") calc(100% - 16px) 16px/60px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23b9bdc4' stroke-width='1.1' stroke-linecap='round'><g transform='translate(0 72) scale(1 -1)'><path d='M4 70V4h66'/><path d='M10 70V10h60' stroke-width='.7'/><path d='M10 10q14 3 18 18q-14-4-18-18z' fill='%23b9bdc4' fill-opacity='.3'/><path d='M14 44c9 0 10-14 20-14c8 0 8 9 2 10c-4 0-5-5-1-6'/><path d='M44 14c0 9-14 10-14 20c0 8 9 8 10 2c0-4-5-5-6-1'/><circle cx='21' cy='21' r='1.8' fill='%23b9bdc4'/><circle cx='56' cy='10' r='1.2' fill='%23b9bdc4'/><circle cx='10' cy='56' r='1.2' fill='%23b9bdc4'/></g></svg>") 16px calc(100% - 16px)/60px no-repeat,url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='%23b9bdc4' stroke-width='1.1' stroke-linecap='round'><g transform='translate(72 72) scale(-1 -1)'><path d='M4 70V4h66'/><path d='M10 70V10h60' stroke-width='.7'/><path d='M10 10q14 3 18 18q-14-4-18-18z' fill='%23b9bdc4' fill-opacity='.3'/><path d='M14 44c9 0 10-14 20-14c8 0 8 9 2 10c-4 0-5-5-1-6'/><path d='M44 14c0 9-14 10-14 20c0 8 9 8 10 2c0-4-5-5-6-1'/><circle cx='21' cy='21' r='1.8' fill='%23b9bdc4'/><circle cx='56' cy='10' r='1.2' fill='%23b9bdc4'/><circle cx='10' cy='56' r='1.2' fill='%23b9bdc4'/></g></svg>") calc(100% - 16px) calc(100% - 16px)/60px no-repeat}
+:root:is([data-pan="fantasy"],[data-pan="julian"]),:is([data-pan="fantasy"],[data-pan="julian"]) body{background-color:var(--bg)}
+:is([data-pan="fantasy"],[data-pan="julian"]) body{background-image:var(--grain);color:var(--ink);font-family:var(--ser);word-break:keep-all}
+:is([data-pan="fantasy"],[data-pan="julian"]) :focus-visible{outline:1px solid var(--hi);outline-offset:3px}
 
-/* 위 막대: 가죽 위 금박 글씨처럼. 굵은 글씨가 없는 글꼴이라 굵기는 뺀다 */
-[data-pan="julian"] .dbbar{background:color-mix(in srgb,var(--bg) 92%,transparent)}
-[data-pan="julian"] .dbbar .home,[data-pan="julian"] .dbbar .pan{font-weight:normal;font-size:17px}
-[data-pan="julian"] .dbbar nav a{font-size:16px}
-[data-pan="julian"] .dbbar nav a[aria-current]{background:var(--acc);color:var(--bg)}
-[data-pan="julian"] .dbbar .out{font-size:15px}
+/* 위 막대: Daybook / Fantasy / 판 · 로그아웃. 색인 탭이 있는 화면은 메뉴를 숨긴다 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar{background:rgba(11,11,12,.9);border-bottom:1px solid #3a3d42}
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar .home,:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar .pan{font-family:var(--title);font-weight:normal;color:var(--ink);font-size:17px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar .pan small{font-family:var(--ser);background:none;border:1px solid var(--line2);border-radius:0}
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar nav a{border-radius:0;font-size:15px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar nav a[aria-current]{background:none;color:var(--hi);box-shadow:inset 0 -1px 0 var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .dbbar .out{color:var(--mute)}
+.has-tabs .dbbar nav{display:none}
 
-/* 화면 머리: 가운데 정렬, 금빛 제목, 아래 꾸밈 줄 */
-[data-pan="julian"] .db-page{max-width:1080px}
-[data-pan="julian"] header.top{margin:8px 0 22px;text-align:center}
-[data-pan="julian"] header.top .db-h1{font:clamp(28px,4vw,40px)/1.2 var(--title);letter-spacing:.06em;color:#e6cf9c}
-[data-pan="julian"] header.top .db-sub{max-width:560px;margin:8px auto 0;font-size:16px;color:var(--mute);word-break:keep-all}
-[data-pan="julian"] header.top::after{content:'— ✦ —';display:block;margin-top:12px;color:var(--line2);font-size:12px;letter-spacing:.3em}
-[data-pan="julian"] .db-st{font-family:var(--type)}
+/* 화면 머리: 가운데, 은빛 제목, 아래 줄 장식 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .db-page{max-width:1080px}
+:is([data-pan="fantasy"],[data-pan="julian"]) header.top{margin:10px 0 26px;text-align:center}
+:is([data-pan="fantasy"],[data-pan="julian"]) header.top .db-h1{font:clamp(32px,5vw,46px)/1.2 var(--title);font-weight:normal;letter-spacing:.06em;color:var(--hi);text-shadow:0 0 18px rgba(233,235,238,.1)}
+:is([data-pan="fantasy"],[data-pan="julian"]) header.top .db-sub{max-width:560px;margin:8px auto 0;font-size:15px;color:var(--mute)}
+:is([data-pan="fantasy"],[data-pan="julian"]) header.top::after{content:'';display:block;width:220px;height:20px;margin:14px auto 0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 24' fill='none' stroke='%237d828b' stroke-width='1.2' stroke-linecap='round'><path d='M4 12h96M180 12h96'/><path d='M140 3l9 9-9 9-9-9z' fill='%237d828b' fill-opacity='.4'/><path d='M131 12c-8 0-10-8-18-8c-6 0-7 7-2 7M149 12c8 0 10-8 18-8c6 0 7 7 2 7M131 12c-8 0-10 8-18 8c-6 0-7-7-2-7M149 12c8 0 10 8 18 8c6 0 7-7 2-7'/></svg>") center/contain no-repeat}
+:is([data-pan="fantasy"],[data-pan="julian"]) .db-st{color:var(--mute)}
 
-/* 편지: 남부로 보낸 편지 한 장. 왼쪽 날짜는 가죽 위 꼬리표 */
-[data-pan="julian"] .cols{grid-template-columns:200px minmax(0,1fr);gap:28px}
-[data-pan="julian"] .list a{border-radius:4px}
-[data-pan="julian"] .list a b{font-weight:normal;font-size:17px}
-[data-pan="julian"] .list a small{font-size:13px}
-[data-pan="julian"] .list a[aria-current]{background:var(--paper);color:var(--pink);outline:0;box-shadow:inset 0 0 10px rgba(120,84,40,.3)}
-[data-pan="julian"] .list a[aria-current] small{color:var(--pmute)}
-[data-pan="julian"] .cols .paper{max-width:700px;background:var(--aged);box-shadow:var(--burn),2px 4px 0 rgba(0,0,0,.35);border:0;border-radius:2px 4px 3px 5px;color:var(--pink);
-  font:19px/1.9 var(--type);word-spacing:-.35em;padding:clamp(30px,5vw,56px) clamp(24px,5vw,60px)}
-[data-pan="julian"] .cols .paper .head{font:16px/1.6 var(--type);color:var(--pmute);margin-bottom:1.6em;padding-bottom:1em;border-bottom:1px dashed rgba(160,130,90,.6)}
-[data-pan="julian"] .cols .paper .sign{font-size:20px}
-[data-pan="julian"] .base{font-size:15px;color:var(--mute)}
-[data-pan="julian"] .turn a{background:#cdbf9f;color:#4a3a28;border:1px solid #4a3826;border-radius:4px;font-size:16px;box-shadow:inset 0 0 10px rgba(120,84,40,.3)}
-[data-pan="julian"] .turn a:hover{background:var(--paper)}
+/* 표지 한 장: 화로 일지 · 편지 · 소식지 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{position:relative;background:var(--sheet);box-shadow:var(--frame);border:1px solid #2a2c30;border-radius:0}
+:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--corners)}
 
-/* 소식지: 가죽 위에 놓인 바랜 소식지 한 장. 종이 안에서는 잉크 색을 쓴다 */
-[data-pan="julian"] .wrap{margin:24px auto 40px;border:0;border-radius:2px 4px 3px 5px;background:var(--aged);box-shadow:var(--burn),3px 5px 0 rgba(0,0,0,.35);color:var(--pink);
-  --ink:var(--pink);--mute:var(--pmute);--line:rgba(160,130,90,.55);--line2:rgba(110,80,40,.5);--card:transparent;--soft:rgba(160,120,60,.12);--acc:var(--red);--bg:var(--paper);
-  --rule:rgba(110,80,40,.45);--band:transparent;--box:rgba(46,36,24,.55);--sum:#4e3f2c;--se:var(--type);--sa:var(--type)}
-[data-pan="julian"] .mast{height:auto;padding:22px 10px 14px;background:transparent;border-bottom:3px double var(--pink)}
-[data-pan="julian"] .mast h1{text-align:center;padding:0;font:clamp(26px,6vw,38px)/1.1 var(--type);letter-spacing:.08em}
-[data-pan="julian"] .band{background:transparent;border-bottom:1px solid var(--pink)}
-[data-pan="julian"] .band b{font-weight:normal;font-size:15px}
-[data-pan="julian"] .pick>button{border-radius:2px;font-size:15px}
-[data-pan="julian"] .pick ul{background:var(--paper2);box-shadow:var(--burn),0 8px 24px rgba(0,0,0,.3)}
-[data-pan="julian"] .pick li a{font-size:16px}
-[data-pan="julian"] .pick li a[aria-current]{font-weight:normal;color:var(--red)}
-[data-pan="julian"] #feed .top{border-radius:0;border:1px solid var(--pink);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(46,36,24,.5)}
-[data-pan="julian"] #feed .top .hd{font-size:16px}
-[data-pan="julian"] #feed .top .hd b{font-weight:normal;color:var(--red)}
-[data-pan="julian"] .lead h2{font:28px/1.35 var(--type)}
-[data-pan="julian"] .lead .sm{font:17px/1.65 var(--type)}
-[data-pan="julian"] .it h3{font:20px/1.45 var(--type)}
-[data-pan="julian"] .it .by,[data-pan="julian"] .cmc,[data-pan="julian"] .byl{font-size:14px}
-[data-pan="julian"] .fig img,[data-pan="julian"] .it .th{filter:sepia(.55) contrast(.92) brightness(.95)}
-[data-pan="julian"] .sec h2{font:16px/1 var(--type);letter-spacing:.1em}
-[data-pan="julian"] .kick{font:15px/1 var(--type);letter-spacing:.1em}
-[data-pan="julian"] #view h1{font:30px/1.35 var(--type)}
-[data-pan="julian"] .byl b{font-weight:normal}
-[data-pan="julian"] .body p{font:18px/1.8 var(--type)}
-[data-pan="julian"] .back{font-weight:normal;font-size:15px}
-[data-pan="julian"] .cms h2{font:21px/1.2 var(--type)}
-[data-pan="julian"] .cm .n{font-weight:normal;font-size:15px}
-[data-pan="julian"] .cm p{font:17px/1.65 var(--type);color:var(--blue)}
-[data-pan="julian"] .pk{font-weight:normal;font-size:12px}
+/* 색인 탭: 표지 오른쪽에 붙는 검은 띠, 고른 칸은 표지와 이어진다 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .tabs{display:flex;flex-direction:column;gap:6px;padding-top:40px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .tabs a{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;min-height:96px;padding:12px 0;width:46px;background:var(--card);color:var(--mute);text-decoration:none;font:16px var(--title);letter-spacing:.15em;border:1px solid #3a3d42;border-left:0;margin-left:-1px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .tabs a:hover{color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .tabs a[aria-current]{background:var(--bg2);color:var(--hi);box-shadow:inset 3px 0 0 var(--bg2),inset -1px 0 0 #7d828b}
+/* 편지: 날짜 · 표지 · 탭 세 칸 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols{grid-template-columns:200px minmax(0,700px) 46px;gap:0 28px}
+.has-tabs .cols{grid-template-columns:200px minmax(0,700px) 46px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols>.tabs{grid-column:3;grid-row:1;margin-left:-28px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper{max-width:none;font:18px/1.95 var(--ser);color:var(--ink);padding:clamp(48px,6vw,70px) clamp(30px,6vw,70px)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper .head{font-size:14px;color:var(--mute);margin-bottom:1.6em;padding-bottom:1em;border-bottom:1px dotted var(--line2);text-align:center;letter-spacing:.06em}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper .sign{font:20px var(--title);color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a{border-radius:0;color:var(--mute)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a b{font:17px var(--title);font-weight:normal;color:var(--ink)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a small{font-size:12px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a:hover{background:var(--card)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a[aria-current]{background:var(--card);outline:0;box-shadow:inset 2px 0 0 var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .list a[aria-current] b{color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .base{font-size:14px;color:var(--mute)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .turn a{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:0;font-size:15px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .turn a:hover{color:var(--hi);background:var(--soft)}
 
-/* 종이 한 장: 바탕을 ::before 한 겹에 그린다. 가장자리는 곧게 */
-[data-pan="julian"] .book>.paper,[data-pan="julian"] .cols .paper,[data-pan="julian"] body>.wrap{position:relative;isolation:isolate;background:none;box-shadow:none}
-[data-pan="julian"] .book>.paper::before,[data-pan="julian"] .cols .paper::before,[data-pan="julian"] body>.wrap::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--aged);border-radius:2px;box-shadow:var(--burn),0 3px 10px rgba(0,0,0,.35)}
-[data-pan="julian"] body>.wrap{overflow:visible}
-
-/* 일지 테: 가죽 표지·바느질 선 없이 종이와 탭만 */
-[data-pan="julian"] .book{background:none;border:0;outline:0;box-shadow:none;padding:0;border-radius:0}
-
-/* 쪽지·카드도 더 낡게 */
-[data-pan="julian"] .note,[data-pan="julian"] .case{box-shadow:inset 0 0 22px rgba(150,118,76,.16),1px 2px 4px rgba(40,28,16,.15)}
-
-/* 좁은 화면: 편지는 날짜 줄 아래로 종이 한 장, 소식지는 양옆에 가죽이 조금 보이게 */
+/* 소식지: 표지 한 장에 신문 */
+:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{overflow:visible;margin:26px auto 44px;color:var(--ink);
+  --rule:var(--line);--band:transparent;--box:var(--line2);--sum:var(--ink);--se:var(--ser);--sa:var(--ser);--card:transparent}
+:is([data-pan="fantasy"],[data-pan="julian"]) .mast{height:auto;margin:0 22px;padding:40px 10px 16px;background:transparent;border-bottom:1px solid var(--line2)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .mast h1{text-align:center;padding:0;font:clamp(28px,6vw,40px)/1.1 var(--title);font-weight:normal;letter-spacing:.08em;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .band{background:transparent;border-bottom:1px solid var(--line);margin:0 22px;padding:12px 8px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .band b{font-weight:normal;color:var(--mute)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .pick>button{border-radius:0;border-color:var(--line2)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .pick ul{background:var(--card);border-color:var(--line2)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .pick li a[aria-current]{color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) #feed{padding:0 16px 48px}
+:is([data-pan="fantasy"],[data-pan="julian"]) #feed .top{border-radius:0;border:1px solid var(--line2);box-shadow:inset 0 0 0 4px var(--bg2),inset 0 0 0 5px var(--line)}
+:is([data-pan="fantasy"],[data-pan="julian"]) #feed .top .hd b{font-weight:normal;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .lead h2,:is([data-pan="fantasy"],[data-pan="julian"]) #view h1,:is([data-pan="fantasy"],[data-pan="julian"]) .cms h2{font-family:var(--title);font-weight:normal;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .it h3{font-weight:normal;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .fig img,:is([data-pan="fantasy"],[data-pan="julian"]) .it .th{filter:grayscale(1) contrast(.95) brightness(.9)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .sec h2{font-weight:normal;border-bottom-color:var(--line2)}
+:is([data-pan="fantasy"],[data-pan="julian"]) #view{padding:8px 30px 56px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .cm p{color:var(--memo)}
 @media (max-width:800px){
-  [data-pan="julian"] .cols{grid-template-columns:minmax(0,1fr);gap:16px}
-  [data-pan="julian"] .cols .paper{font-size:17px;padding:28px 22px}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .tabs{flex-direction:row;padding:0;gap:4px;overflow-x:auto}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .tabs a{writing-mode:horizontal-tb;min-height:40px;width:auto;padding:0 12px;border:1px solid #3a3d42;border-bottom:0;margin:0;flex:none;font-size:15px}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .tabs a[aria-current]{box-shadow:none}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .cols,.has-tabs .cols{grid-template-columns:minmax(0,1fr);gap:16px}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .cols>.tabs{grid-column:1;margin:0}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper{font-size:17px;padding:44px 28px}
+  :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:static;padding:10px 10px 0}
 }
-@media (max-width:760px){
-  [data-pan="julian"] body>.wrap{margin:16px 10px 32px}
-}
-[data-pan="julian"] .note,[data-pan="julian"] .case{border-radius:2px}
+@media (min-width:801px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:absolute;left:100%;top:110px;padding:0} }
+@media (max-width:760px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{margin:16px 10px 32px} }
 
-/* 색인 탭: common.js가 그 판 메뉴(config.js)로 그린다. 화로 일지·편지·소식지 오른쪽에 붙고, 좁은 화면에서는 위에 가로로 */
-[data-pan="julian"] .tabs{display:flex;flex-direction:column;gap:6px;padding-top:28px}
-[data-pan="julian"] .tabs a{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;min-height:96px;padding:12px 0;width:46px;background:#cdbf9f;color:#4a3a28;border-radius:0 6px 6px 0;text-decoration:none;font:16px var(--title);letter-spacing:.15em;border:1px solid #4a3826;border-left:0;margin-left:-1px;box-shadow:inset 0 0 10px rgba(120,84,40,.3)}
-[data-pan="julian"] .tabs a:hover{background:#ddd0b2}
-[data-pan="julian"] .tabs a[aria-current]{background:var(--paper);color:var(--red);margin-left:-4px;width:49px}
-/* 편지: 날짜 · 종이 · 탭 세 칸 */
-[data-pan="julian"] .cols{grid-template-columns:200px minmax(0,700px) 46px;gap:0 28px}
-[data-pan="julian"] .cols>.tabs{grid-column:3;grid-row:1;margin-left:-28px}
-[data-pan="julian"] .cols .paper{max-width:none}
-/* 소식지: 종이 오른쪽 바깥 */
-[data-pan="julian"] body>.wrap>.tabs{position:absolute;left:100%;top:90px;padding:0}
-@media (max-width:800px){
-  [data-pan="julian"] .tabs{flex-direction:row;padding:0;gap:4px;overflow-x:auto}
-  [data-pan="julian"] .tabs a{writing-mode:horizontal-tb;min-height:40px;width:auto;padding:0 12px;border-radius:6px 6px 0 0;border:1px solid #4a3826;border-bottom:0;margin:0;flex:none;font-size:15px}
-  [data-pan="julian"] .tabs a[aria-current]{margin:0;width:auto}
-  [data-pan="julian"] .cols{grid-template-columns:minmax(0,1fr)}
-  [data-pan="julian"] .cols>.tabs{grid-column:1;margin:0}
-  [data-pan="julian"] body>.wrap>.tabs{position:static;padding:10px 10px 0}
-}
-/* 위 막대: 화로는 색인 탭이 메뉴를 맡으므로 메뉴는 숨기고 처음으로 · 판 이름 · 로그아웃만 */
-[data-pan="julian"] .dbbar nav{display:none}
+/* 캘린더(서약): 제목·큰 글씨는 클래식타입, 모서리는 각지게, 머리 줄 장식은 빼고 */
+:is([data-pan="fantasy"],[data-pan="julian"]) body,:is([data-pan="fantasy"],[data-pan="julian"]) body.fan{--hd:var(--title)}
+:is([data-pan="fantasy"],[data-pan="julian"]) #app header.top::after{display:none}
+:is([data-pan="fantasy"],[data-pan="julian"]) #app .top h1{font-family:var(--title);font-weight:normal;letter-spacing:.04em;color:var(--hi)}
+:is([data-pan="fantasy"],[data-pan="julian"]) #app .tcard,:is([data-pan="fantasy"],[data-pan="julian"]) #app .btn,:is([data-pan="fantasy"],[data-pan="julian"]) #app .ic,:is([data-pan="fantasy"],[data-pan="julian"]) #app .seg button,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs button,:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="cell"],:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="day"],:is([data-pan="fantasy"],[data-pan="julian"]) #app .panel,:is([data-pan="fantasy"],[data-pan="julian"]) #app aside{border-radius:0}
+

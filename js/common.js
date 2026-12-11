@@ -76,16 +76,16 @@
     const draw = () => {
       const P = panOf(pan()) || { name: pan(), state: '', menu: [] }, page = where();
       const grp = (window.GROUPS || []).find(g => g.href && g.id === P.group);
-      bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a>${grp ? `<a class="pan grp" href="${esc(grp.href)}">${esc(grp.name)}</a>` : ''}<span class="pan">${esc(P.name)}${P.state === '완결' ? '<small>완결</small>' : ''}</span>
+      bar.innerHTML = `<div class="in"><a class="home" href="home.html"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3" fill="currentColor"/></svg>Daybook</a>${grp ? `<a class="pan crumb" href="${esc(grp.href)}">${esc(grp.name)}</a>` : ''}<span class="pan">${esc(P.name)}${P.state === '완결' ? '<small>완결</small>' : ''}</span>
 <nav aria-label="${esc(P.name)} 메뉴">${P.menu.map(([href, k, name]) => `<a href="${esc(href)}"${k === page ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('')}</nav>
 <button type="button" class="out">${P.group === 'game' ? 'logout' : '로그아웃'}</button></div>`;
       bar.querySelector('.out').addEventListener('click', logout);
       if (tabs) tabs.innerHTML = P.menu.map(([href, k, name]) => `<a href="${esc(href)}"${k === page ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('');
     };
-    // 화로(일지 옷): 그 판 메뉴를 종이 옆 색인 탭으로도 그린다. 일지·편지·소식지 순으로 붙일 곳을 찾는다
+    // Fantasy 갈래 판: 그 판 메뉴를 표지 옆 색인 탭으로도 그린다. 일지·편지·소식지 순으로 붙일 곳을 찾는다(캘린더는 없음)
     let tabs = null;
-    const host = pan() === 'julian' && (document.querySelector('.book') || document.querySelector('.cols') || document.querySelector('body>.wrap'));
-    if (host) { tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', '일지 칸'); host.prepend(tabs); }
+    const host = (panOf(pan()) || {}).group === 'fantasy' && (document.querySelector('.book') || document.querySelector('.cols') || document.querySelector('body>.wrap'));
+    if (host) { document.documentElement.classList.add('has-tabs'); tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', '일지 칸'); host.prepend(tabs); }
     draw();
     addEventListener('hashchange', draw);
   }
