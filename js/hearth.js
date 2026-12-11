@@ -30,7 +30,7 @@ const V = {
    const r = x.from === '레이너';
    return `<li class="${r ? 'r' : 'j'}${x.none ? ' none' : ''}"><article class="db-card note">
     <p class="tm">${esc(x.tm)}</p>
-    <p class="who">${esc(ga(x.from))} ${esc(x.to)}에게${x.by ? `<span> · ${esc(x.by)}</span>` : ''}</p>
+    <p class="who">${esc(ga(x.from))} ${esc(x.to)}에게</p>
     ${x.t && x.t.length ? `<div class="say">${x.t.map(t => `<p>“${esc(t)}”</p>`).join('')}</div>` : ''}
     ${x.with ? `<p class="with">함께 보냄 · ${esc(x.with)}</p>` : ''}
     ${x.none ? `<p class="nn">${esc(x.none)}</p>` : ''}
