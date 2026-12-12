@@ -133,6 +133,30 @@ function parseSun(txt){
 }
 function sunOf(w,k){const T=S[w].sun||(isF(w)?S.fantasy.sun:null);if(!T||!k||k==='미정')return null;const p=k.split('-').map(Number),m=p[1],d=p[2];return(d>=21&&T[m+'h'])||T[m]||null}
 const sunTxt=(w,k)=>{const x=sunOf(w,k);return x?`해 뜸 ${x[0]} · 해 짐 ${x[1]}`:''};
+/* 달 모양: 제국력 날짜에 903년을 더한 서기 날짜의 달(한국 시각, Meeus 49장) */
+const MOON=(()=>{const R=Math.PI/180,s=x=>Math.sin(x*R),c=x=>Math.cos(x*R);
+  // q: 0 삭, 1 상현, 2 망, 3 하현 → 그 순간의 율리우스일(TT)
+  const jde=(k,q)=>{k+=q/4;const T=k/1236.85,E=1-0.002516*T-0.0000074*T*T;
+    let J=2451550.09766+29.530588861*k+0.00015437*T*T-0.00000015*T*T*T+0.00000000073*T*T*T*T;
+    const M=2.5534+29.1053567*k-0.0000014*T*T,P=201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T*T*T,F=160.7108+390.67050284*k-0.0016118*T*T,O=124.7746-1.56375588*k+0.0020672*T*T;
+    if(q===0||q===2){const n=q===0;J+=(n?-0.4072:-0.40614)*s(P)+(n?0.17241:0.17302)*E*s(M)+(n?0.01608:0.01614)*s(2*P)+(n?0.01039:0.01043)*s(2*F)+(n?0.00739:0.00734)*E*s(P-M)+(n?-0.00514:-0.00515)*E*s(P+M)+(n?0.00208:0.00209)*E*E*s(2*M)-0.00111*s(P-2*F)-0.00057*s(P+2*F)+0.00056*E*s(2*P+M)-0.00042*s(3*P)+0.00042*E*s(M+2*F)+0.00038*E*s(M-2*F)-0.00024*E*s(2*P-M)-0.00017*s(O)-0.00007*s(P+2*M)+0.00004*s(2*P-2*F)+0.00004*s(3*M)+0.00003*s(P+M-2*F)+0.00003*s(2*P+2*F)-0.00003*s(P+M+2*F)+0.00003*s(P-M+2*F)-0.00002*s(P-M-2*F)-0.00002*s(3*P+M)+0.00002*s(4*P)}
+    else{J+=-0.62801*s(P)+0.17172*E*s(M)-0.01183*E*s(P+M)+0.00862*s(2*P)+0.00804*s(2*F)+0.00454*E*s(P-M)+0.00204*E*E*s(2*M)-0.0018*s(P-2*F)-0.0007*s(P+2*F)-0.0004*s(3*P)-0.00034*E*s(2*P-M)+0.00032*E*s(M+2*F)+0.00032*E*s(M-2*F)-0.00028*E*E*s(P+2*M)+0.00027*E*s(2*P+M)-0.00017*s(O)-0.00005*s(P-M-2*F)+0.00004*s(2*P+2*F)-0.00004*s(P+M+2*F)+0.00004*s(P-2*M)+0.00003*s(P+M-2*F)+0.00003*s(3*M)+0.00002*s(2*P-2*F)+0.00002*s(P-M+2*F)-0.00002*s(3*P+M);
+      const W=0.00306-0.00038*E*c(M)+0.00026*c(P)-0.00002*c(P-M)+0.00002*c(P+M)+0.00002*c(2*F);J+=q===1?W:-W}
+    return J};
+  // 서기 날짜 → 한국 날짜 기준 일련번호(1970-01-01 = 0)
+  const dayOf=J=>Math.floor(J-2440587.5-69/86400+9/24);
+  const dnum=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5);
+  const cache={};
+  const near=y=>{if(cache[y])return cache[y];const L=[],k0=Math.floor((y-2000)*12.3685)-2;
+    for(let k=k0;k<k0+17;k++)for(let q=0;q<4;q++)L.push([dayOf(jde(k,q)),q]);return cache[y]=L.sort((a,b)=>a[0]-b[0])};
+  const EM=['🌑','🌓','🌕','🌗'],MID=['🌒','🌔','🌖','🌘'],NM=['그믐(삭)','상현달','보름달','하현달'],MN=['초승달','차오르는 달','기우는 달','그믐달'];
+  // 제국력 y-m-d → {e: 이모지, t: 이름, full: 보름날인가}
+  return (y,m,d)=>{const Y=y+903,n=dnum(Y,m,d),L=near(Y);let last=null;
+    for(const [x,q] of L){if(x===n)return{e:EM[q],t:NM[q],full:q===2};if(x<n)last=q}
+    return last==null?null:{e:MID[last],t:MN[last],full:false}};
+})();
+const moonOf=(w,k)=>{if(!isF(w)||!k||k==='미정')return null;const p=k.split('-').map(Number);return MOON(p[0],p[1],p[2])};
+const moonTxt=o=>o?`${o.e} ${o.t}${o.full?' · 현신 밤 22:00~해 뜨기 전':''}`:'';
 
 /* 장기기억 추가 계획 블록 읽기 */
 function parseLtm(txt){
@@ -220,13 +244,13 @@ function drawCal(){
   else{head=F().weekdays;cols=head.length||7;const nd=F().months[P.m-1][1];
     for(let i=0;i<fWd(fSer(P.y,P.m,1));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:`${P.y}-${P.m}-${d}`,d})}
   const cell=c=>{if(!c)return '<span class="blank"></span>';const E=evs(w,c.k);
-    return `<button class="day${c.k===tk?' now':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}, 일정 ${E.length}개"><span class="n">${c.d}</span>${E.slice(0,2).map(e=>`<span class="chip${isL(e)?' ltm':''}${isP(e)?' plan':''}${isDone(e)?' done':''}${isGone(e)?' gone':''}">${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>2?`<span class="more">+${E.length-2}</span>`:''}${E.length?`<span class="dots">${E.slice(0,3).map(e=>`<i${isL(e)?' class="l"':isP(e)?' class="c"':''}></i>`).join('')}</span>`:''}</button>`};
+    return `<button class="day${c.k===tk?' now':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}${(o=>o?', '+esc(o.t)+(o.full?', 현신':''):'')(moonOf(w,c.k))}, 일정 ${E.length}개"><span class="n">${c.d}</span>${(o=>o?`<span class="mo" title="${esc(o.t)}">${o.e}</span>${o.full?'<span class="hx">현신</span>':''}`:'')(moonOf(w,c.k))}${E.slice(0,2).map(e=>`<span class="chip${isL(e)?' ltm':''}${isP(e)?' plan':''}${isDone(e)?' done':''}${isGone(e)?' gone':''}">${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>2?`<span class="more">+${E.length-2}</span>`:''}${E.length?`<span class="dots">${E.slice(0,3).map(e=>`<i${isL(e)?' class="l"':isP(e)?' class="c"':''}></i>`).join('')}</span>`:''}</button>`};
   const el=$('#cal');el.style.setProperty('--cols',cols);
   el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg p"></i>플레이 일정</span><span><i class="lg c"></i>플레이어가 챙길 일정</span><span><i class="lg l"></i>장기기억에 넣을 것</span><span><i class="lg d"></i>장기기억에 넣음</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p>`;
 }
 function drawSide(){
   const w=V.world,X=S[w],k=V[w].sel,E=evs(w,k),isNow=k===todayKey(w);
-  $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
+  $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${moonOf(w,k)?`<p class="sun">${esc(moonTxt(moonOf(w,k)))}</p>`:''}${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
   <ul class="evl">${E.length?E.map(e=>`<li>${evRow(w,k,e)}</li>`).join(''):'<li class="empty">이 날은 아직 일정이 없어요.</li>'}</ul><button class="btn pri" id="add">+ 일정 추가</button>
   ${(U=>U.length?`<div class="rt"><h4>날짜 미정</h4>${U.map(e=>evRow(w,'미정',e)).join('')}</div>`:'')(evs(w,'미정'))}
   ${X.routines&&X.routines.length?`<div class="rt"><h4>매일</h4><ul>${X.routines.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}`;
@@ -238,7 +262,7 @@ function listItems(){
   if(!groups.length)return `<p class="empty">${q?'검색 결과가 없어요.':'아직 일정이 없어요. 달력에서 날짜를 눌러 추가해 보세요.'}</p>`;
   return groups.map(([k,a])=>`<div class="grp">${k==='미정'?`<h3 class="gh">날짜 미정</h3>`:`<button class="gh" data-jump="${esc(k)}">${esc(label(w,k))}${k===tk?' · 지금':''}</button>`}${a.sort((x,y)=>(x.time||'~').localeCompare(y.time||'~')).map(e=>evRow(w,k,e)).join('')}</div>`).join('');
 }
-function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${G(x)?cityIcon:moonIcon}<span><small>${esc(WN(x))} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
+function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${G(x)?cityIcon:moonIcon}<span><small>${esc(WN(x))} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}${(o=>o?' '+o.e:'')(moonOf(x,todayKey(x)))}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
 /* 그리기: 뼈대(calendar.html)는 그대로 두고, 바뀌는 칸만 다시 채운다 */
 function drawTop(){
   const w=V.world,P=V[w];
