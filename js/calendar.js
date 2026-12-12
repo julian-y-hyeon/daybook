@@ -1,4 +1,5 @@
-// 볼프하임 캘린더. 옛 아티팩트 코드에서 저장(Supabase)과 GitHub 읽기(Edge Function)만 바꿨다.
+// 볼프하임 캘린더. 옛 아티팩트 코드에서 저장(Supabase)과 GitHub 읽기(Edge Function)를 바꿨다.
+// 화면 뼈대는 calendar.html에 있고, 여기서는 바뀌는 칸(지금 날짜 카드·달 제목·달력·날짜 칸·연표·바닥 줄)만 채운다.
 (async()=>{
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -212,7 +213,7 @@ function evBtn(w,k,e){const meta=[isL(e)&&e.dest&&'들어갈 곳 '+e.dest,isL(e)
   const st=isFin(e)?'<span class="tag fin">완료</span>':isGone(e)?`<span class="tag gone">목록에서 빠짐 · ${esc(e.gone)}</span>`:'';
   return `<button class="ev${isL(e)?' ltm':''}${isP(e)?' plan':''}${isDone(e)?' done':''}${isGone(e)?' gone':''}" data-edit="${esc(e.id)}" data-k="${esc(k)}"><span class="t">${esc(e.time||(k==='미정'?'미정':'종일'))}</span><span><b>${isFin(e)?'✓ ':''}${esc(e.title)}</b>${tag}${st}${meta?`<small>${meta}</small>`:''}</span></button>`}
 const evRow=(w,k,e)=>evBtn(w,k,e)+(isGone(e)?`<button class="btn fin" data-fin="${esc(e.id)}" data-k="${esc(k)}">완료로 확정</button>`:'');
-function calHTML(){
+function drawCal(){
   const w=V.world,P=V[w],tk=todayKey(w);let head,cols,cells=[];
   if(G(w)){cols=7;head=MW;const nd=mDays(P.y,P.m);
     for(let i=0;i<mWd(dn(mKey(P.y,P.m,1)));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:mKey(P.y,P.m,d),d})}
@@ -220,14 +221,15 @@ function calHTML(){
     for(let i=0;i<fWd(fSer(P.y,P.m,1));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:`${P.y}-${P.m}-${d}`,d})}
   const cell=c=>{if(!c)return '<span class="blank"></span>';const E=evs(w,c.k);
     return `<button class="day${c.k===tk?' now':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}, 일정 ${E.length}개"><span class="n">${c.d}</span>${E.slice(0,2).map(e=>`<span class="chip${isL(e)?' ltm':''}${isP(e)?' plan':''}${isDone(e)?' done':''}${isGone(e)?' gone':''}">${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>2?`<span class="more">+${E.length-2}</span>`:''}${E.length?`<span class="dots">${E.slice(0,3).map(e=>`<i${isL(e)?' class="l"':isP(e)?' class="c"':''}></i>`).join('')}</span>`:''}</button>`};
-  return `<section class="cal" style="--cols:${cols}">${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg p"></i>플레이 일정</span><span><i class="lg c"></i>플레이어가 챙길 일정</span><span><i class="lg l"></i>장기기억에 넣을 것</span><span><i class="lg d"></i>장기기억에 넣음</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p></section>`;
+  const el=$('#cal');el.style.setProperty('--cols',cols);
+  el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg p"></i>플레이 일정</span><span><i class="lg c"></i>플레이어가 챙길 일정</span><span><i class="lg l"></i>장기기억에 넣을 것</span><span><i class="lg d"></i>장기기억에 넣음</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p>`;
 }
-function sideHTML(){
+function drawSide(){
   const w=V.world,X=S[w],k=V[w].sel,E=evs(w,k),isNow=k===todayKey(w);
-  return `<aside class="side"><h3>${esc(label(w,k))}</h3>${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
+  $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
   <ul class="evl">${E.length?E.map(e=>`<li>${evRow(w,k,e)}</li>`).join(''):'<li class="empty">이 날은 아직 일정이 없어요.</li>'}</ul><button class="btn pri" id="add">+ 일정 추가</button>
   ${(U=>U.length?`<div class="rt"><h4>날짜 미정</h4>${U.map(e=>evRow(w,'미정',e)).join('')}</div>`:'')(evs(w,'미정'))}
-  ${X.routines&&X.routines.length?`<div class="rt"><h4>매일</h4><ul>${X.routines.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}</aside>`;
+  ${X.routines&&X.routines.length?`<div class="rt"><h4>매일</h4><ul>${X.routines.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}`;
 }
 function listItems(){
   const w=V.world,q=V.q.trim().toLowerCase(),tk=todayKey(w);
@@ -237,21 +239,33 @@ function listItems(){
   return groups.map(([k,a])=>`<div class="grp">${k==='미정'?`<h3 class="gh">날짜 미정</h3>`:`<button class="gh" data-jump="${esc(k)}">${esc(label(w,k))}${k===tk?' · 지금':''}</button>`}${a.sort((x,y)=>(x.time||'~').localeCompare(y.time||'~')).map(e=>evRow(w,k,e)).join('')}</div>`).join('');
 }
 function tcard(x,w){const X=S[x];return `<button class="tcard${w===x?' on':''}" data-w="${x}" data-today="1">${G(x)?cityIcon:moonIcon}<span><small>${esc(WN(x))} · 지금 이야기 날짜</small><b>${esc(label(x,todayKey(x)))}${X.time?' '+esc(X.time):''}</b>${X.where?`<span class="where">${esc(X.where)}</span>`:''}${sunOf(x,todayKey(x))?`<span class="sun">${esc(sunTxt(x,todayKey(x)))}</span>`:''}</span></button>`}
-function render(){
+/* 그리기: 뼈대(calendar.html)는 그대로 두고, 바뀌는 칸만 다시 채운다 */
+function drawTop(){
   const w=V.world,P=V[w];
-  document.body.className=isF(w)?'fan':'';
+  document.body.classList.toggle('fan',isF(w));
   if(isF(w)&&P.m>F().months.length)P.m=F().months.length;
-  const title=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
-  const syn=CALW.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
-  $('#app').innerHTML=`<div class="wrap">
-  <header class="top"><h1>볼프하임 캘린더</h1></header>
-  <section class="today one" aria-label="지금 이야기 날짜">${tcard(w,w)}</section>
-  <p class="ghline" id="gh" aria-live="polite">${ghHTML()}</p>
-  <div class="bar"><div class="nav"><button class="ic" data-nav="-1" aria-label="이전 달">‹</button><h2>${esc(title)}</h2><button class="ic" data-nav="1" aria-label="다음 달">›</button><button class="btn" data-nav="0">지금</button></div>
-  <div class="seg"><button data-mode="cal" aria-pressed="${V.mode==='cal'}">달력</button><button data-mode="list" aria-pressed="${V.mode==='list'}">연표</button><button class="btn" id="set">설정·최근기억</button></div></div>
-  <div class="main${V.mode==='list'?' one':''}">${V.mode==='cal'?calHTML()+sideHTML():`<section class="list"><div class="seg fl">${[['all','전체'],['play','플레이 일정'],['plan','챙길 일정'],['ltm','장기기억']].map(([c,n])=>`<button data-cat="${c}" aria-pressed="${V.cat===c}">${n}</button>`).join('')}<button data-hide="1" aria-pressed="${!!V.hideDone}">완료 숨기기</button></div><input id="q" type="search" placeholder="제목, 인물, 장소, 메모로 검색" aria-label="일정 검색" value="${esc(V.q)}"><div id="lst">${listItems()}</div></section>`}</div>
-  <footer class="foot"><span id="st">${esc(status)}</span>${syn?` · 최근기억 반영: ${esc(syn)}`:''}</footer></div>`;
+  $('#today').innerHTML=tcard(w,w);
+  $('#title').textContent=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
+  $('#gh').innerHTML=ghHTML();
 }
+function drawMode(){
+  const cal=V.mode==='cal';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===V.mode)));
+  $('#main').classList.toggle('one',!cal);$('#calv').hidden=!cal;$('#listv').hidden=cal;
+}
+function drawList(){
+  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===V.cat)));
+  $('[data-hide]').setAttribute('aria-pressed',String(!!V.hideDone));
+  if(document.activeElement!==$('#q'))$('#q').value=V.q;
+  $('#lst').innerHTML=listItems();
+}
+function drawFoot(){
+  const syn=CALW.filter(x=>S[x].synced).map(x=>WN(x)+' '+S[x].synced).join(', ');
+  $('#st').textContent=status;$('#syn').textContent=syn?' · 최근기억 반영: '+syn:'';
+}
+// 달력에서 날짜만 바꿀 때: 고른 칸 표시와 오른쪽 날짜 칸만
+function drawSel(){const k=V[V.world].sel;document.querySelectorAll('#cal .day').forEach(b=>b.classList.toggle('sel',b.dataset.day===k));drawSide()}
+function render(){drawTop();drawMode();if(V.mode==='cal'){drawCal();drawSide()}else drawList();drawFoot()}
 
 /* 대화상자 */
 document.body.insertAdjacentHTML('beforeend',`
@@ -343,10 +357,10 @@ document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.w){setWorld(d.w);if(d.today)goTo(todayKey(d.w))}
   else if(d.nav!==undefined)nav(+d.nav);
-  else if(d.mode){V.mode=d.mode;render()}
-  else if(d.cat){V.cat=d.cat;render()}
-  else if(d.day){V[V.world].sel=d.day;render();if(innerWidth<900)$('.side')?.scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(d.hide){V.hideDone=!V.hideDone;try{localStorage.setItem('daybook.hideDone',V.hideDone?'1':'0')}catch(x){}render()}
+  else if(d.mode){V.mode=d.mode;drawMode();if(V.mode==='cal'){drawCal();drawSide()}else drawList()}
+  else if(d.cat){V.cat=d.cat;drawList()}
+  else if(d.day){V[V.world].sel=d.day;drawSel();if(innerWidth<900)$('.side')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(d.hide){V.hideDone=!V.hideDone;try{localStorage.setItem('daybook.hideDone',V.hideDone?'1':'0')}catch(x){}drawList()}
   else if(d.fin){const ev=(S.events[V.world][d.k]||[]).find(x=>x.id===d.fin);if(ev){ev.done=true;commit()}}
   else if(d.edit)openEd(d.k,d.edit);
   else if(d.jump)goTo(d.jump);

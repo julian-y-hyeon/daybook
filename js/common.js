@@ -82,9 +82,9 @@
       bar.querySelector('.out').addEventListener('click', logout);
       if (tabs) tabs.innerHTML = P.menu.map(([href, k, name]) => `<a href="${esc(href)}"${k === page ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('');
     };
-    // Fantasy 갈래 판: 그 판 메뉴를 표지 옆 색인 탭으로도 그린다. 일지·편지·소식지 순으로 붙일 곳을 찾는다(캘린더는 없음)
+    // Fantasy 갈래 판: 그 판 메뉴를 표지 옆 색인 탭으로도 그린다. 일지·편지·소식지·캘린더 순으로 붙일 곳을 찾는다
     let tabs = null;
-    const host = (panOf(pan()) || {}).group === 'fantasy' && (document.querySelector('.book') || document.querySelector('.cols') || document.querySelector('body>.wrap'));
+    const host = (panOf(pan()) || {}).group === 'fantasy' && (document.querySelector('.book') || document.querySelector('.cols') || document.querySelector('body>.wrap') || document.querySelector('.calbook'));
     if (host) { document.documentElement.classList.add('has-tabs'); tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', '일지 칸'); host.prepend(tabs); }
     draw();
     addEventListener('hashchange', draw);

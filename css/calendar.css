@@ -12,9 +12,6 @@ body{transition:background-color .35s,color .35s}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,16px)}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
 h1{font:700 clamp(28px,4vw,40px)/1.05 var(--hd);margin:0;text-wrap:balance}
-.tabs{display:flex;gap:4px;background:var(--cell);border:1px solid var(--line);border-radius:999px;padding:4px}
-.tabs button{border:0;background:none;color:var(--mute);font:600 15px/1 var(--sans);padding:0 20px;border-radius:999px;cursor:pointer;min-height:44px}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .today{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .today.one{grid-template-columns:minmax(0,1fr)}
 .tcard{border:1px solid var(--line);border-radius:14px;padding:14px 18px;background:var(--cell);cursor:pointer;display:flex;gap:14px;align-items:center;text-align:left;color:inherit;font:inherit}
@@ -33,6 +30,9 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 var(--hd);margin:0;text-wrap:balance}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;align-items:start}
 .main.one{grid-template-columns:minmax(0,1fr)}
+/* 달력 보기 묶음: 칸 나눔에는 끼지 않고 달력·날짜 칸을 .main 격자에 바로 놓는다 */
+.calv{display:contents}
+.calv[hidden],.list[hidden]{display:none}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .wd,.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
 .wd span{font-size:13px;color:var(--mute);text-align:center;padding:4px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -61,6 +61,11 @@
 :is([data-pan="fantasy"],[data-pan="julian"]) .turn a{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:0;font-size:15px}
 :is([data-pan="fantasy"],[data-pan="julian"]) .turn a:hover{color:var(--hi);background:var(--soft)}
 
+/* 캘린더: 캘린더 오른쪽에 탭 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook{display:grid;grid-template-columns:minmax(0,1fr) 46px;max-width:1290px;margin:0 auto}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:1;min-width:0;max-width:none;padding-right:0}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:2;grid-row:1;padding-top:clamp(120px,14vw,150px)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs a{border-left:1px solid #3a3d42;margin-left:0}
 /* 소식지: 표지 한 장에 신문 */
 :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{overflow:visible;margin:26px auto 44px;color:var(--ink);
   --rule:var(--line);--band:transparent;--box:var(--line2);--sum:var(--ink);--se:var(--ser);--sa:var(--ser);--card:transparent}
@@ -86,6 +91,9 @@
   :is([data-pan="fantasy"],[data-pan="julian"]) .tabs a[aria-current]{box-shadow:none}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols,.has-tabs .cols{grid-template-columns:minmax(0,1fr);gap:16px}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols>.tabs{grid-column:1;margin:0}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook{grid-template-columns:minmax(0,1fr)}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:1;grid-row:1;padding:10px max(4vw,16px) 0}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:2;padding-right:max(4vw,16px)}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper{font-size:17px;padding:44px 28px}
   :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:static;padding:10px 10px 0}
 }
