@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="css/calendar.css">
 </head>
 <body>
-<!-- 뼈대: 한 번만 그린다. 바뀌는 칸(id)은 js/calendar.js가 채운다. 탭은 Fantasy 판일 때 common.js가 .calbook에 붙인다 -->
+<!-- 뼈대: 한 번만 그린다. 바뀌는 칸(id)은 js/calendar.js가 채운다. 머리는 표지 밖 가운데, 내용(#app)은 표지 한 장. 탭은 common.js가 .calbook에 붙인다 -->
 <main class="calbook">
+<header class="top"><p class="kick" id="kick"></p><h1 class="db-h1">캘린더</h1><p class="db-sub">지금 이야기 날짜와 다가오는 일정. 최근기억에서 알아서 읽어 와요.</p></header>
 <div class="wrap" id="app">
- <header class="top"><h1>볼프하임 캘린더</h1></header>
  <section class="today one" id="today" aria-label="지금 이야기 날짜"></section>
  <p class="ghline" id="gh" aria-live="polite"></p>
  <div class="bar">

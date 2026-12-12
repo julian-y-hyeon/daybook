@@ -244,6 +244,7 @@ function drawTop(){
   const w=V.world,P=V[w];
   document.body.classList.toggle('fan',isF(w));
   if(isF(w)&&P.m>F().months.length)P.m=F().months.length;
+  $('#kick').textContent=((window.PANS||[]).find(p=>p.id===w)||{}).sub||'';
   $('#today').innerHTML=tcard(w,w);
   $('#title').textContent=G(w)?`${P.y}년 ${P.m}월`:`${F().era} ${P.y}년 ${F().months[P.m-1][0]}`;
   $('#gh').innerHTML=ghHTML();

@@ -31,13 +31,14 @@
 :is([data-pan="fantasy"],[data-pan="julian"]) .db-page{max-width:1080px}
 :is([data-pan="fantasy"],[data-pan="julian"]) header.top{margin:10px 0 26px;text-align:center}
 :is([data-pan="fantasy"],[data-pan="julian"]) header.top .db-h1{font:clamp(32px,5vw,46px)/1.2 var(--title);font-weight:normal;letter-spacing:.06em;color:var(--hi);text-shadow:0 0 18px rgba(233,235,238,.1)}
+:is([data-pan="fantasy"],[data-pan="julian"]) header.top .kick{margin:0 0 6px;font:13px var(--ser);letter-spacing:.35em;color:var(--mute)}
 :is([data-pan="fantasy"],[data-pan="julian"]) header.top .db-sub{max-width:560px;margin:8px auto 0;font-size:15px;color:var(--mute)}
 :is([data-pan="fantasy"],[data-pan="julian"]) header.top::after{content:'';display:block;width:220px;height:20px;margin:14px auto 0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 24' fill='none' stroke='%237d828b' stroke-width='1.2' stroke-linecap='round'><path d='M4 12h96M180 12h96'/><path d='M140 3l9 9-9 9-9-9z' fill='%237d828b' fill-opacity='.4'/><path d='M131 12c-8 0-10-8-18-8c-6 0-7 7-2 7M149 12c8 0 10-8 18-8c6 0 7 7 2 7M131 12c-8 0-10 8-18 8c-6 0-7-7-2-7M149 12c8 0 10 8 18 8c6 0 7-7 2-7'/></svg>") center/contain no-repeat}
 :is([data-pan="fantasy"],[data-pan="julian"]) .db-st{color:var(--mute)}
 
 /* 표지 한 장: 화로 일지 · 편지 · 소식지 */
-:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{position:relative;background:var(--sheet);box-shadow:var(--frame);border:1px solid #2a2c30;border-radius:0}
-:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--corners)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap,:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{position:relative;background:var(--sheet);box-shadow:var(--frame);border:1px solid #2a2c30;border-radius:0}
+:is([data-pan="fantasy"],[data-pan="julian"]) .book>.paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper::after,:is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap::after,:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--corners)}
 
 /* 색인 탭: 표지 오른쪽에 붙는 검은 띠, 고른 칸은 표지와 이어진다 */
 :is([data-pan="fantasy"],[data-pan="julian"]) .tabs{display:flex;flex-direction:column;gap:6px;padding-top:40px}
@@ -63,8 +64,9 @@
 
 /* 캘린더: 다른 Fantasy 화면(.db-page 1080px)과 같은 폭, 오른쪽에 탭 */
 :is([data-pan="fantasy"],[data-pan="julian"]) .calbook{display:grid;grid-template-columns:minmax(0,1fr) 46px;max-width:1080px;margin:0 auto;padding:0 16px}
-:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:1;min-width:0;max-width:none;padding-left:0;padding-right:0}
-:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:2;grid-row:1;padding-top:clamp(120px,14vw,150px)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>header.top{grid-column:1/-1;grid-row:1;display:block;margin:38px 0 26px}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:2;min-width:0;max-width:none;margin:0;padding:clamp(40px,6vw,64px) clamp(26px,5vw,56px) clamp(48px,6vw,72px)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:2;grid-row:2;padding-top:40px}
 :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs a{border-left:1px solid #3a3d42;margin-left:0}
 /* 소식지: 표지 한 장에 신문 */
 :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{overflow:visible;margin:26px auto 44px;color:var(--ink);
@@ -91,18 +93,17 @@
   :is([data-pan="fantasy"],[data-pan="julian"]) .tabs a[aria-current]{box-shadow:none}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols,.has-tabs .cols{grid-template-columns:minmax(0,1fr);gap:16px}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols>.tabs{grid-column:1;margin:0}
-  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook{grid-template-columns:minmax(0,1fr);padding:0}
-  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:1;grid-row:1;padding:10px max(4vw,16px) 0}
-  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:2;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook{grid-template-columns:minmax(0,1fr)}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook{padding:0 12px}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>.tabs{grid-column:1;grid-row:2;padding:0}
+  :is([data-pan="fantasy"],[data-pan="julian"]) .calbook>#app{grid-column:1;grid-row:3;padding:40px 22px 44px}
   :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper{font-size:17px;padding:44px 28px}
   :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:static;padding:10px 10px 0}
 }
 @media (min-width:801px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap>.tabs{position:absolute;left:100%;top:110px;padding:0} }
 @media (max-width:760px){ :is([data-pan="fantasy"],[data-pan="julian"]) body>.wrap{margin:16px 10px 32px} }
 
-/* 캘린더(서약): 제목은 클래식타입, 안의 큰 글씨는 함렛, 모서리는 각지게, 머리 줄 장식은 빼고 */
+/* 캘린더(서약·화로): 안의 큰 글씨는 함렛, 모서리는 각지게, 머리 줄 장식은 빼고 */
 :is([data-pan="fantasy"],[data-pan="julian"]) body,:is([data-pan="fantasy"],[data-pan="julian"]) body.fan{--hd:var(--head)}
-:is([data-pan="fantasy"],[data-pan="julian"]) #app header.top::after{display:none}
-:is([data-pan="fantasy"],[data-pan="julian"]) #app .top h1{font-family:var(--title);font-weight:normal;letter-spacing:.04em;color:var(--hi)}
 :is([data-pan="fantasy"],[data-pan="julian"]) #app .tcard,:is([data-pan="fantasy"],[data-pan="julian"]) #app .btn,:is([data-pan="fantasy"],[data-pan="julian"]) #app .ic,:is([data-pan="fantasy"],[data-pan="julian"]) #app .seg button,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs,:is([data-pan="fantasy"],[data-pan="julian"]) #app .tabs button,:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="cell"],:is([data-pan="fantasy"],[data-pan="julian"]) #app [class*="day"],:is([data-pan="fantasy"],[data-pan="julian"]) #app .panel,:is([data-pan="fantasy"],[data-pan="julian"]) #app aside{border-radius:0}
 

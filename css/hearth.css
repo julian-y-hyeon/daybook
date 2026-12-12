@@ -1,6 +1,5 @@
 /* 화로: 전언함 · 끼니 장부 · 단서 수첩 · 처음 연표. 오른쪽에 색인 탭.
    색·글꼴·위 막대·머리·은박 테는 css/fantasy.css(Fantasy 갈래 옷). 칸 안 제목·숫자는 함렛(--head). 여기는 칸마다 놓는 모양만 */
-.kick{margin:0 0 6px;font:13px var(--ser);letter-spacing:.35em;color:var(--mute)}
 
 /* 일지: 표지 한 장, 오른쪽에 색인 탭 */
 .book{display:grid;grid-template-columns:minmax(0,1fr) 46px}
