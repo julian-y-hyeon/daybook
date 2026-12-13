@@ -18,12 +18,12 @@
  <p class="ghline" id="gh" aria-live="polite"></p>
  <div class="bar">
   <div class="nav"><button class="ic" data-nav="-1" aria-label="이전 달">‹</button><h2 id="title"></h2><button class="ic" data-nav="1" aria-label="다음 달">›</button><button class="btn" data-nav="0">지금</button></div>
-  <div class="seg"><button data-mode="cal" aria-pressed="true">달력</button><button data-mode="list" aria-pressed="false">연표</button><button class="btn" id="set">설정·최근기억</button></div>
+  <div class="seg"><button data-mode="cal" aria-pressed="true">달력</button><button data-mode="list" aria-pressed="false">연표</button><button class="btn" id="set">백업</button></div>
  </div>
  <div class="main" id="main">
   <div id="calv" class="calv"><section class="cal" id="cal" aria-label="달력"></section><aside class="side" id="side"></aside></div>
   <section class="list" id="listv" hidden>
-   <div class="seg fl"><button data-cat="all" aria-pressed="true">전체</button><button data-cat="play" aria-pressed="false">플레이 일정</button><button data-cat="plan" aria-pressed="false">챙길 일정</button><button data-cat="ltm" aria-pressed="false">장기기억</button><button data-hide="1" aria-pressed="false">완료 숨기기</button></div>
+   <div class="seg fl"><button data-cat="all" aria-pressed="true">전체</button><button data-cat="play" aria-pressed="false">최근기억</button><button data-cat="plan" aria-pressed="false">예정</button><button data-hide="1" aria-pressed="false">완료 숨기기</button></div>
    <input id="q" type="search" placeholder="제목, 인물, 장소, 메모로 검색" aria-label="일정 검색">
    <div id="lst"></div>
   </section>
