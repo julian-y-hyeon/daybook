@@ -117,11 +117,10 @@ h3.gh{margin:0;display:flex;align-items:center}
 @media(max-width:600px){.mo{top:4px;right:4px;font-size:11px}.hx{display:none}}
 /* Fantasy 달력 칸 일정: 한 줄로 줄이고 넘치면 …, 챙길 일정·최근기억 일정은 구글 캘린더 색 글씨(fantasy.css 뒤라 여기서 덮는다) */
 @media(min-width:601px){:is([data-pan="fantasy"],[data-pan="julian"]) .chip{display:block;-webkit-line-clamp:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){color:var(--plan-t)}
-:is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done){color:var(--mem-t)}
-/* fantasy.css가 .chip.plan 배경을 지우므로 여기서 공작 배경을 다시 넣는다(최근기억 보라 배경과 같은 결) */
-:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){background:color-mix(in srgb,var(--plan) 24%,transparent)}
-/* 칸 안 시간 글씨(아침·저녁 등)는 그 일정 글씨 색을 조금 짙게 */
-:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done) .ctm{color:color-mix(in srgb,var(--plan-t) 70%,#000)}
-:is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done) .ctm{color:color-mix(in srgb,var(--mem-t) 70%,#000)}
+/* 어두운 바탕(#0b0b0c)에 맞춰: 배경은 옅게(14%), 글씨는 같은 색의 부드러운 밝은 톤 */
+:root:is([data-pan="fantasy"],[data-pan="julian"]){--plan-t:#7cc8ec;--mem-t:#c9a0d6}
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){color:var(--plan-t);background:color-mix(in srgb,var(--plan) 14%,transparent)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done){color:var(--mem-t);background:color-mix(in srgb,var(--mem) 16%,transparent)}
+/* 칸 안 시간 글씨(아침·저녁 등)는 그 일정 글씨와 같은 색, 조금 흐리게 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip:is(.plan,.mem):not(.done) .ctm{color:inherit;opacity:.7}
 :is([data-pan="fantasy"],[data-pan="julian"]) .lg.c{background:var(--plan)}:is([data-pan="fantasy"],[data-pan="julian"]) .lg.m{background:var(--mem)}
