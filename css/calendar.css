@@ -93,8 +93,8 @@ h3.gh{margin:0;display:flex;align-items:center}
 :root{--plan:#039BE5;--mem:#8E24AA;--plan-t:#0274ac;--mem-t:#8E24AA}
 @media (prefers-color-scheme:dark){:root{--plan-t:#039BE5;--mem-t:#bb7ccc}}
 :root:is([data-pan="fantasy"],[data-pan="julian"]){--plan-t:#039BE5;--mem-t:#bb7ccc}
-/* 달력 칸 일정은 배경색 없이 글씨 색으로만 구분한다 */
-.day .chip:is(.plan,.mem){background:transparent!important}
+.chip.plan{background:color-mix(in srgb,var(--plan) 24%,transparent)}
+.chip.mem{background:color-mix(in srgb,var(--mem) 24%,transparent)}
 .chip.done:is(.plan,.mem){background:transparent}
 .dots i.c{background:var(--plan)}.dots i.m{background:var(--mem)}
 .ev.plan{border-left:4px solid var(--plan)}.tag.plan{color:var(--plan-t)}
@@ -119,4 +119,9 @@ h3.gh{margin:0;display:flex;align-items:center}
 @media(min-width:601px){:is([data-pan="fantasy"],[data-pan="julian"]) .chip{display:block;-webkit-line-clamp:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 :is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){color:var(--plan-t)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done){color:var(--mem-t)}
+/* fantasy.css가 .chip.plan 배경을 지우므로 여기서 공작 배경을 다시 넣는다(최근기억 보라 배경과 같은 결) */
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){background:color-mix(in srgb,var(--plan) 24%,transparent)}
+/* 칸 안 시간 글씨(아침·저녁 등)는 그 일정 글씨 색을 조금 짙게 */
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done) .ctm{color:color-mix(in srgb,var(--plan-t) 70%,#000)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done) .ctm{color:color-mix(in srgb,var(--mem-t) 70%,#000)}
 :is([data-pan="fantasy"],[data-pan="julian"]) .lg.c{background:var(--plan)}:is([data-pan="fantasy"],[data-pan="julian"]) .lg.m{background:var(--mem)}
