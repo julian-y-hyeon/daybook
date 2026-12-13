@@ -79,24 +79,27 @@ legend{font-weight:700;padding:0 6px;color:var(--ink)}
 .ghline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:-8px 0 20px;color:var(--mute);font-size:14px}
 .ghline .btn{min-height:36px;font-size:14px;padding:0 12px}
 select{font:16px var(--sans);color:var(--ink);background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
-.chip.ltm{background:color-mix(in srgb,var(--acc) 24%,transparent)}
 .chip.done{background:transparent;outline:1px dashed var(--mute);outline-offset:-1px;text-decoration:line-through;color:var(--mute)}
-.dots i{background:var(--acc2)}.dots i.l{background:var(--acc)}
-.ev.ltm{border-left:4px solid var(--acc)}
+.dots i{background:var(--acc2)}
 .ev.done{border-left-color:var(--mute)}.ev.done b{text-decoration:line-through;opacity:.65}
-.tag.ltm{color:var(--acc)}.ev.done .tag.ltm{color:var(--mute)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:13px;color:var(--mute)}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.lg.p{background:color-mix(in srgb,var(--acc2) 40%,transparent)}.lg.l{background:color-mix(in srgb,var(--acc) 45%,transparent)}.lg.d{background:transparent;outline:1px dashed var(--mute);outline-offset:-1px}
+.lg.p{background:color-mix(in srgb,var(--acc2) 40%,transparent)}
 .fl{margin-bottom:12px}
 h3.gh{margin:0;display:flex;align-items:center}
 .rt .ev{margin-bottom:6px}
-:root{--acc3:#7a3ff0}
-@media (prefers-color-scheme:dark){:root{--acc3:#a98bff}}body.fan{--acc3:#f2c14e}
-.chip.plan{background:color-mix(in srgb,var(--acc3) 24%,transparent)}
-.dots i.c{background:var(--acc3)}
-.ev.plan{border-left:4px solid var(--acc3)}.tag.plan{color:var(--acc3)}
-.lg.c{background:color-mix(in srgb,var(--acc3) 45%,transparent)}
+/* 구글 캘린더 색: 플레이어가 챙길 일정 = 공작(#039BE5), 최근기억 일정 = 포도(#8E24AA). 칸·점·테두리는 그 색 그대로,
+   글씨는 바탕에서 읽히게 밝은 화면은 공작을 조금 어둡게, 어두운 화면(Fantasy 포함)은 포도를 조금 밝게 쓴다 */
+:root{--plan:#039BE5;--mem:#8E24AA;--plan-t:#0274ac;--mem-t:#8E24AA}
+@media (prefers-color-scheme:dark){:root{--plan-t:#039BE5;--mem-t:#bb7ccc}}
+:root:is([data-pan="fantasy"],[data-pan="julian"]){--plan-t:#039BE5;--mem-t:#bb7ccc}
+.chip.plan{background:color-mix(in srgb,var(--plan) 24%,transparent)}
+.chip.mem{background:color-mix(in srgb,var(--mem) 24%,transparent)}
+.chip.done:is(.plan,.mem){background:transparent}
+.dots i.c{background:var(--plan)}.dots i.m{background:var(--mem)}
+.ev.plan{border-left:4px solid var(--plan)}.tag.plan{color:var(--plan-t)}
+.ev.mem{border-left:4px solid var(--mem)}.tag.mem{color:var(--mem-t)}
+.lg.c{background:var(--plan)}.lg.m{background:var(--mem)}
 .sun{display:block;font-size:13px;color:var(--mute);margin:2px 0 0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .side .sun{margin-top:4px}
 .ev.gone{border-style:dashed;border-color:var(--acc)}
@@ -112,3 +115,8 @@ h3.gh{margin:0;display:flex;align-items:center}
 .mo{position:absolute;top:8px;right:8px;font-size:14px;line-height:1}
 .hx{align-self:flex-start;font-size:12px;line-height:1.3;padding:1px 6px;border-radius:6px;border:1px solid var(--acc);color:var(--acc)}
 @media(max-width:600px){.mo{top:4px;right:4px;font-size:11px}.hx{display:none}}
+/* Fantasy 달력 칸 일정: 한 줄로 줄이고 넘치면 …, 챙길 일정·최근기억 일정은 구글 캘린더 색 글씨(fantasy.css 뒤라 여기서 덮는다) */
+@media(min-width:601px){:is([data-pan="fantasy"],[data-pan="julian"]) .chip{display:block;-webkit-line-clamp:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.plan:not(.done){color:var(--plan-t)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .chip.mem:not(.done){color:var(--mem-t)}
+:is([data-pan="fantasy"],[data-pan="julian"]) .lg.c{background:var(--plan)}:is([data-pan="fantasy"],[data-pan="julian"]) .lg.m{background:var(--mem)}
