@@ -187,6 +187,22 @@ function planKey(w,s){
   if(r=s.match(/^(\d+)월\s*(\d+)일$/)||s.match(/^(\d+)\/(\d+)$/)){const m=+r[1];return[mk(yOf(m),m,+r[2]),'']}
   return['미정','날짜: '+s];
 }
+/* calendar.md의 기념일 블록 읽기: "범주: 기념일"인 블록만. 칸: 세계 | 날짜 | 제목 | 메모.
+   날짜가 "12월 21일"이면 해마다, "1123년 4월 2일"이면 그 해만. 일정이 아니라 달력에 붙는 표시라 완료·고치기가 없다 */
+function parseHol(txt){
+  const out=[];
+  for(const b of txt.split('[볼프하임 캘린더 업데이트]').slice(1).map(x=>x.split('[끝]')[0])){
+    if(((b.match(/^[ \t]*범주[ \t]*:[ \t]*(.+?)[ \t]*$/m)||[])[1]||'').replace(/\s+/g,' ')!=='기념일')continue;
+    for(const l of b.split('\n').map(x=>x.trim()).filter(x=>x.includes('|'))){
+      const c=l.split('|').map(x=>x.trim());if(c[0]==='세계'||c.length<3)continue;
+      const w=calWorld(c[0]);if(!w)continue;
+      const r=c[1].match(/^(?:(-?\d+)년\s*)?(\d+)월\s*(\d+)일$/);if(!r)continue;
+      out.push({w,y:r[1]?+r[1]:null,m:+r[2],d:+r[3],title:c[2],note:c.slice(3).join(' | ')});
+    }
+  }
+  return out;
+}
+const holOf=(w,k)=>{if(!k||k==='미정')return[];const[y,m,d]=k.split('-').map(Number);return(S.hol||[]).filter(h=>h.w===w&&h.m===m&&h.d===d&&(h.y==null||h.y===y))};
 /* 저장소에서 온 예정(src 'plan')만 바꾸고, 직접 넣은 일정은 그대로 둔다. 완료 체크는 같은 세계·같은 제목이면 남긴다.
    all이면 모든 세계를, 아니면 블록에 나온 세계만 바꾼다 */
 function applyPlan(plan,all){
@@ -216,7 +232,7 @@ async function syncGitHub(byUser){
     const tx=res.files&&res.files[path];
     if(typeof tx!=='string'){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+((res.errors&&res.errors[path])||'파일이 없어요'));continue}
     try{
-      if(kind==='plan'){if(tx!==S.planSrc){applyPlan(parsePlan(tx),true);S.planSrc=tx;changed=true;got.push('플레이어 일정 새로 반영')}continue}
+      if(kind==='plan'){const h=parseHol(tx);if(JSON.stringify(h)!==JSON.stringify(S.hol||[])){S.hol=h;changed=true;got.push('기념일 새로 반영')}if(tx!==S.planSrc){applyPlan(parsePlan(tx),true);S.planSrc=tx;changed=true;got.push('플레이어 일정 새로 반영')}continue}
       if(kind==='sun'){const o=parseSun(tx);if(JSON.stringify(o)!==JSON.stringify(S[w].sun||null)){S[w].sun=o;changed=true;got.push(wn+' 해 시각 새로 반영')}continue}
       const o=parseBoard(tx);if(G(o.w)&&G(w)||isF(o.w)&&isF(w))o.w=w;if(o.w!==w)throw new Error('세계가 맞지 않아요');
       if(S[w].sig!==o.sig){applyBoard(o,true);changed=true;got.push(wn+' 새로 반영')}else got.push(wn+' 그대로')}
@@ -248,14 +264,14 @@ function drawCal(){
     for(let i=0;i<mWd(dn(mKey(P.y,P.m,1)));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:mKey(P.y,P.m,d),d})}
   else{head=F().weekdays;cols=head.length||7;const nd=F().months[P.m-1][1];
     for(let i=0;i<fWd(fSer(P.y,P.m,1));i++)cells.push(null);for(let d=1;d<=nd;d++)cells.push({k:`${P.y}-${P.m}-${d}`,d})}
-  const cell=c=>{if(!c)return '<span class="blank"></span>';const E=evs(w,c.k);
-    return `<button class="day${c.k===tk?' now':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}${(o=>o?', '+esc(o.t)+(o.full?', 현신':''):'')(moonOf(w,c.k))}, 일정 ${E.length}개"><span class="n">${c.d}</span>${(o=>o?`<span class="mo" title="${esc(o.t)}">${o.e}</span>${o.full?'<span class="hx">현신</span>':''}`:'')(moonOf(w,c.k))}${E.slice(0,3).map(e=>`<span class="chip${isP(e)?' plan':''}${isM(e)?' mem':''}${isFin(e)?' done':''}${isGone(e)?' gone':''}">${e.time?`<span class="ctm">${esc(e.time)}</span>`:''}${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>3?`<span class="more">+${E.length-3}</span>`:''}${E.length?`<span class="dots">${E.slice(0,3).map(e=>`<i${isP(e)?' class="c"':isM(e)?' class="m"':''}></i>`).join('')}</span>`:''}</button>`};
+  const cell=c=>{if(!c)return '<span class="blank"></span>';const E=evs(w,c.k),H=holOf(w,c.k),nE=Math.max(0,3-H.length);
+    return `<button class="day${c.k===tk?' now':''}${H.length?' hol':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}${(o=>o?', '+esc(o.t)+(o.full?', 현신':''):'')(moonOf(w,c.k))}${H.map(h=>', '+esc(h.title)).join('')}, 일정 ${E.length}개"><span class="n">${c.d}</span>${(o=>o?`<span class="mo" title="${esc(o.t)}">${o.e}</span>${o.full?'<span class="hx">현신</span>':''}`:'')(moonOf(w,c.k))}${H.map(h=>`<span class="chip hol">${esc(h.title)}</span>`).join('')}${E.slice(0,nE).map(e=>`<span class="chip${isP(e)?' plan':''}${isM(e)?' mem':''}${isFin(e)?' done':''}${isGone(e)?' gone':''}">${e.time?`<span class="ctm">${esc(e.time)}</span>`:''}${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>nE?`<span class="more">+${E.length-nE}</span>`:''}${E.length||H.length?`<span class="dots">${H.map(()=>'<i class="h"></i>').join('')}${E.slice(0,nE).map(e=>`<i${isP(e)?' class="c"':isM(e)?' class="m"':''}></i>`).join('')}</span>`:''}</button>`};
   const el=$('#cal');el.style.setProperty('--cols',cols);
-  el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg m"></i>최근기억</span><span><i class="lg c"></i>예정</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p>`;
+  el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg m"></i>최근기억</span><span><i class="lg c"></i>예정</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span>${(S.hol||[]).some(h=>h.w===w)?'<span><i class="lg h"></i>기념일</span>':''}</p>`;
 }
 function drawSide(){
   const w=V.world,X=S[w],k=V[w].sel,E=evs(w,k),isNow=k===todayKey(w);
-  $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${moonOf(w,k)?`<p class="sun">${esc(moonTxt(moonOf(w,k)))}</p>`:''}${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
+  $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${holOf(w,k).map(h=>`<p class="holn">${esc(h.title)}${h.note?`<small>${esc(h.note)}</small>`:''}</p>`).join('')}${moonOf(w,k)?`<p class="sun">${esc(moonTxt(moonOf(w,k)))}</p>`:''}${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
   <ul class="evl">${E.length?E.map(e=>`<li>${evRow(w,k,e)}</li>`).join(''):'<li class="empty">이 날은 아직 일정이 없어요.</li>'}</ul><button class="btn pri" id="add">+ 일정 추가</button>
   ${(U=>U.length?`<div class="rt"><h4>날짜 미정</h4>${U.map(e=>evRow(w,'미정',e)).join('')}</div>`:'')(evs(w,'미정'))}
   ${X.routines&&X.routines.length?`<div class="rt"><h4>매일</h4><ul>${X.routines.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}`;
