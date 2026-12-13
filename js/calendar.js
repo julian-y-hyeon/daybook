@@ -10,7 +10,7 @@ const DEFAULT={v:2,savedAt:0,modern:{date:'2026-08-23',time:'',where:'',routines
   julian:{era:'제국력',y:1123,m:11,d:1,time:'',where:'',routines:[],sig:'',synced:''},
   hate:{date:'2026-02-12',time:'',where:'',routines:[],sig:'',synced:'',sun:DEFAULT_SUN},
   events:{modern:{},fantasy:{},julian:{},hate:{}}};
-// 세계 = 판. 판타지 세계(서약·화로)는 설정의 달 목록(S.fantasy.months·weekdays)을 같이 쓰고, 나머지(현대·hate)는 실제 달력(G)
+// 세계 = 판. 판타지 세계(서약·화로)는 저장된 달 목록(S.fantasy.months·weekdays)을 같이 쓰고, 나머지(현대·hate)는 실제 달력(G)
 // 화로(julian)는 날짜·위치·일정만 따로 갖고, 달 목록과 해 시각은 서약(fantasy) 것을 쓴다
 const WORLDS=['fantasy','julian','modern','hate'];
 const FW=['fantasy','julian'],isF=w=>FW.includes(w);
@@ -28,7 +28,7 @@ let S=JSON.parse(JSON.stringify(DEFAULT)),loadErr='',fresh=false;
 try{const row=await DB.loadDoc('calendar');if(row&&validState(row.data))S=fill(row.data);else fresh=true}
 catch(e){loadErr='불러오지 못했어요: '+(e.message||e)}
 
-/* 날짜 계산: 현대는 실제 달력, 판타지는 설정의 달 목록 */
+/* 날짜 계산: 현대는 실제 달력, 판타지는 저장된 달 목록 */
 const dn=s=>{const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const mDays=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
 const MW=['일','월','화','수','목','금','토'];
@@ -53,7 +53,7 @@ V.cat=V.cat||'all';
 try{V.hideDone=localStorage.getItem('daybook.hideDone')==='1'}catch(e){V.hideDone=false}
 
 /* 저장: Supabase docs 테이블의 calendar 한 줄 */
-let status=loadErr||(fresh?'저장된 일정이 없어요 · 설정의 백업 칸에 옛 캘린더 백업을 붙여 넣어 불러오세요':'불러왔어요');
+let status=loadErr||(fresh?'저장된 일정이 없어요 · 백업 칸에 옛 캘린더 백업을 붙여 넣어 불러오세요':'불러왔어요');
 const setStatus=s=>{status=s;const e=$('#st');if(e)e.textContent=s};
 let saving=Promise.resolve();
 function persist(){
@@ -187,8 +187,8 @@ function planKey(w,s){
   if(r=s.match(/^(\d+)월\s*(\d+)일$/)||s.match(/^(\d+)\/(\d+)$/)){const m=+r[1];return[mk(yOf(m),m,+r[2]),'']}
   return['미정','날짜: '+s];
 }
-/* 저장소에서 온 챙길 일정(src 'plan')만 바꾸고, 직접 넣은 일정은 그대로 둔다. 완료 체크는 같은 세계·같은 제목이면 남긴다.
-   all이면 모든 세계를, 아니면(붙여넣기) 블록에 나온 세계만 바꾼다 */
+/* 저장소에서 온 예정(src 'plan')만 바꾸고, 직접 넣은 일정은 그대로 둔다. 완료 체크는 같은 세계·같은 제목이면 남긴다.
+   all이면 모든 세계를, 아니면 블록에 나온 세계만 바꾼다 */
 function applyPlan(plan,all){
   const done=new Set();
   for(const w of all?WORLDS:[...new Set(plan.map(i=>i.w))]){const E=S.events[w];for(const k of Object.keys(E)){E[k]=E[k].filter(e=>{if(e.src!=='plan')return true;if(e.done)done.add(w+'|'+e.title);return false});if(!E[k].length)delete E[k]}}
@@ -236,9 +236,9 @@ const moonIcon='<svg viewBox="0 0 44 44" aria-hidden="true"><defs><clipPath id="
 /* 렌더 */
 const shown=e=>e.cat!=='ltm';
 const evs=(w,k)=>(S.events[w][k]||[]).filter(shown).sort((a,b)=>(a.time||'~').localeCompare(b.time||'~'));
-const isP=e=>e.cat==='plan',isM=e=>e.src==='mem'&&!isP(e),isFin=e=>!!e.done,isGone=e=>!!e.gone&&!e.done;
+const isP=e=>e.cat==='plan',isM=e=>!isP(e),isFin=e=>!!e.done,isGone=e=>!!e.gone&&!e.done;
 function evBtn(w,k,e){const meta=[e.place&&'장소 '+e.place,e.who&&'인물 '+e.who,e.note].filter(Boolean).map(esc).join(' · ');
-  const tag=isP(e)?'<span class="tag plan">챙길 일정</span>':isM(e)?'<span class="tag mem">최근기억</span>':'';
+  const tag=isP(e)?'<span class="tag plan">예정</span>':isM(e)?'<span class="tag mem">최근기억</span>':'';
   const st=isFin(e)?'<span class="tag fin">완료</span>':isGone(e)?`<span class="tag gone">목록에서 빠짐 · ${esc(e.gone)}</span>`:'';
   return `<button class="ev${isP(e)?' plan':''}${isM(e)?' mem':''}${isFin(e)?' done':''}${isGone(e)?' gone':''}" data-edit="${esc(e.id)}" data-k="${esc(k)}"><span class="t">${esc(e.time||(k==='미정'?'미정':'종일'))}</span><span><b>${isFin(e)?'✓ ':''}${esc(e.title)}</b>${tag}${st}${meta?`<small>${meta}</small>`:''}</span></button>`}
 const evRow=(w,k,e)=>evBtn(w,k,e)+(isGone(e)?`<button class="btn fin" data-fin="${esc(e.id)}" data-k="${esc(k)}">완료로 확정</button>`:'');
@@ -251,7 +251,7 @@ function drawCal(){
   const cell=c=>{if(!c)return '<span class="blank"></span>';const E=evs(w,c.k);
     return `<button class="day${c.k===tk?' now':''}${c.k===P.sel?' sel':''}" data-day="${c.k}" aria-label="${esc(label(w,c.k))}${c.k===tk?', 지금 이야기 날짜':''}${(o=>o?', '+esc(o.t)+(o.full?', 현신':''):'')(moonOf(w,c.k))}, 일정 ${E.length}개"><span class="n">${c.d}</span>${(o=>o?`<span class="mo" title="${esc(o.t)}">${o.e}</span>${o.full?'<span class="hx">현신</span>':''}`:'')(moonOf(w,c.k))}${E.slice(0,3).map(e=>`<span class="chip${isP(e)?' plan':''}${isM(e)?' mem':''}${isFin(e)?' done':''}${isGone(e)?' gone':''}">${e.time?`<span class="ctm">${esc(e.time)}</span>`:''}${isFin(e)?'✓ ':''}${esc(e.title)}</span>`).join('')}${E.length>3?`<span class="more">+${E.length-3}</span>`:''}${E.length?`<span class="dots">${E.slice(0,3).map(e=>`<i${isP(e)?' class="c"':isM(e)?' class="m"':''}></i>`).join('')}</span>`:''}</button>`};
   const el=$('#cal');el.style.setProperty('--cols',cols);
-  el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg p"></i>플레이 일정</span><span><i class="lg m"></i>최근기억 일정</span><span><i class="lg c"></i>플레이어가 챙길 일정</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p>`;
+  el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg m"></i>최근기억</span><span><i class="lg c"></i>예정</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span></p>`;
 }
 function drawSide(){
   const w=V.world,X=S[w],k=V[w].sel,E=evs(w,k),isNow=k===todayKey(w);
@@ -301,28 +301,17 @@ function render(){drawTop();drawMode();if(V.mode==='cal'){drawCal();drawSide()}e
 document.body.insertAdjacentHTML('beforeend',`
 <dialog id="ed"><form id="edf"><h3 id="edh"></h3><p class="corr" id="edd"></p>
 <label>제목<input name="title" required maxlength="160"></label>
-<div class="two"><label>범주<select name="cat"><option value="play">플레이 일정</option><option value="plan">플레이어가 챙길 일정</option></select></label><label>날짜<input name="date" autocomplete="off"></label></div>
+<div class="two"><label>범주<select name="cat"><option value="play">최근기억</option><option value="plan">예정</option></select></label><label>날짜<input name="date" autocomplete="off"></label></div>
 <label class="chk" id="donef"><input type="checkbox" name="done"> 완료</label>
 <div class="two"><label>시간<input name="time" placeholder="예: 14:00, 저녁"></label><label>장소<input name="place"></label></div>
 <label>인물<input name="who" placeholder="쉼표로 구분"></label>
 <label>메모<textarea name="note" rows="3"></textarea></label><p class="err" id="ederr"></p>
 <div class="acts"><button type="button" class="btn danger" id="del">삭제</button><span class="sp"></span><button type="button" class="btn" id="cancel">취소</button><button class="btn pri" type="submit">저장</button></div></form></dialog>
-<dialog id="sd"><form id="sdf"><h3>설정·최근기억</h3>
-<fieldset><legend>붙여넣기</legend><p class="hint">플레이어가 챙길 일정은 저장소 <b>studio/daybook/calendar.md</b>에서 알아서 읽어 와요. 급할 때만 "범주: 플레이어 일정" <b>[볼프하임 캘린더 업데이트]</b> 블록을 붙여 넣으세요(그 블록에 있는 세계의, 저장소에서 온 챙길 일정만 바뀌고, 다음에 calendar.md가 바뀌면 그 내용으로 다시 맞춰져요). 평소에는 페이지를 열 때 GitHub에서 알아서 읽어 와요(Edge Function을 거쳐 읽기만 해요). GitHub를 못 읽을 때만 이걸 쓰세요. 저장소의 <b>reiner-fantasy/memory/레이너_최근기억.md</b>(판타지), <b>reiner-history/modern_second/memory/레이너_최근기억.md</b>(hate), <b>reiner-history/modern_first/memory/레이너_최근기억.md</b>(현대)의 상태판을 붙여 넣으세요. 날짜를 보고 판타지인지 알아서 고르고, 현대 날짜면 지금 보고 있는 판(현대·hate)에 넣으며, 지금 날짜·위치·다가오는 일정을 바꿔요. 전에 최근기억에서 가져온 일정은 새 것으로 바뀌고, 직접 넣은 일정은 그대로 남아요.</p>
-<textarea id="mem" rows="5" spellcheck="false" aria-label="최근기억 붙여넣기" placeholder="- 현재 스토리 날짜·시각: …&#10;- 다가오는 일정: …"></textarea>
-<div class="acts" style="margin-top:8px"><button type="button" class="btn pri" id="memgo">반영하기</button><span class="hint" id="memm" style="margin:0"></span></div></fieldset>
-<fieldset><legend>현대</legend><div class="two"><label>지금 이야기 날짜<input type="date" name="mDate" required></label><label>시각<input name="mTime" placeholder="20:55"></label></div><label>위치·시간대<input name="mWhere"></label></fieldset>
-<fieldset><legend>hate</legend><div class="two"><label>지금 이야기 날짜<input type="date" name="hDate" required></label><label>시각<input name="hTime" placeholder="22:08"></label></div><label>위치·시간대<input name="hWhere"></label></fieldset>
-<fieldset><legend>판타지</legend>
-<div class="two"><label>연호<input name="era" required maxlength="20"></label><label>시각<input name="fTime" placeholder="09:47"></label></div>
-<label>지금 이야기 날짜 (년, 월, 일)<span class="three"><input name="fy" type="number" required aria-label="년"><input name="fm" type="number" min="1" required aria-label="월"><input name="fd" type="number" min="1" required aria-label="일"></span></label>
-<label>위치·시간대<input name="fWhere"></label>
-<label>달 (한 줄에 하나씩: 이름 일수)<textarea name="months" rows="5" spellcheck="false"></textarea></label>
-<label>요일 (쉼표로 구분, 비워 두면 요일 없이 표시)<input name="wds"></label><p class="err" id="serr"></p></fieldset>
-<fieldset><legend>백업</legend><p class="hint">아래 텍스트를 복사해 보관하세요. 복구하거나 옛 캘린더 아티팩트의 데이터를 옮겨 올 땐 여기에 붙여 넣고 불러오기를 누르면 돼요. 불러오면 지금 저장된 캘린더 전체가 바뀌어요.</p>
+<dialog id="sd"><form id="sdf"><h3>백업</h3>
+<fieldset><p class="hint">아래 텍스트를 복사해 보관하세요. 복구하거나 옛 캘린더 아티팩트의 데이터를 옮겨 올 땐 여기에 붙여 넣고 불러오기를 누르면 돼요. 불러오면 지금 저장된 캘린더 전체가 바뀌어요.</p>
 <textarea id="bk" rows="3" spellcheck="false" aria-label="백업 데이터"></textarea>
 <div class="acts" style="margin-top:8px"><button type="button" class="btn" id="copy">복사</button><button type="button" class="btn" id="imp">붙여 넣은 내용 불러오기</button><span class="hint" id="bkm" style="margin:0"></span></div></fieldset>
-<div class="acts"><span class="sp"></span><button type="button" class="btn" id="scancel">닫기</button><button class="btn pri" type="submit">설정 저장</button></div></form></dialog>`);
+<div class="acts"><span class="sp"></span><button type="button" class="btn" id="scancel">닫기</button></div></form></dialog>`);
 const fe=(f,n)=>f.elements.namedItem(n);
 let edCtx=null,delArm=false;
 function openEd(k,id){
@@ -351,28 +340,10 @@ $('#edf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,val=
   if(id){S.events[w][k]=(S.events[w][k]||[]).filter(x=>x.id!==id);if(!S.events[w][k].length)delete S.events[w][k]}
   (S.events[w][nk]||(S.events[w][nk]=[])).push(o);
   $('#ed').close();if(nk!=='미정'){const p=nk.split('-').map(Number);Object.assign(V[w],{y:p[0],m:p[1],sel:nk})}commit()});
-function openSet(){
-  const f=$('#sdf'),Fx=F(),M=S.modern;
-  fe(f,'mDate').value=M.date;fe(f,'mTime').value=M.time||'';fe(f,'mWhere').value=M.where||'';
-  fe(f,'hDate').value=S.hate.date;fe(f,'hTime').value=S.hate.time||'';fe(f,'hWhere').value=S.hate.where||'';
-  fe(f,'era').value=Fx.era;fe(f,'fTime').value=Fx.time||'';fe(f,'fy').value=Fx.y;fe(f,'fm').value=Fx.m;fe(f,'fd').value=Fx.d;fe(f,'fWhere').value=Fx.where||'';
-  fe(f,'months').value=Fx.months.map(m=>m[0]+' '+m[1]).join('\n');fe(f,'wds').value=Fx.weekdays.join(', ');
-  $('#bk').value=JSON.stringify(S);$('#serr').textContent='';$('#bkm').textContent='';$('#memm').textContent='';$('#mem').value='';$('#sd').showModal();
-}
-$('#sdf').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>fe(f,n).value.trim(),err=t=>{$('#serr').textContent=t};
-  const months=[];for(const line of v('months').split('\n').map(s=>s.trim()).filter(Boolean)){const m=line.match(/^(.+?)\s+(\d+)$/);if(!m||+m[2]<1||+m[2]>99)return err(`달 형식을 확인해 주세요: "${line}" (예: 11월 30)`);months.push([m[1],+m[2]])}
-  if(!months.length)return err('달을 하나 이상 적어 주세요.');
-  const wds=v('wds').split(',').map(s=>s.trim()).filter(Boolean);if(wds.length>14)return err('요일은 14개까지 적을 수 있어요.');
-  const fy=parseInt(v('fy'),10),fm=parseInt(v('fm'),10),fd=parseInt(v('fd'),10);
-  if(!Number.isFinite(fy)||!(fm>=1&&fm<=months.length))return err(`월은 1~${months.length} 사이여야 해요.`);
-  if(!(fd>=1&&fd<=months[fm-1][1]))return err(`${months[fm-1][0]}은 1~${months[fm-1][1]}일까지예요.`);
-  if(!v('mDate'))return err('현대 날짜를 채워 주세요.');
-  if(!v('hDate'))return err('hate 날짜를 채워 주세요.');
-  Object.assign(S.modern,{date:v('mDate'),time:v('mTime'),where:v('mWhere')});
-  Object.assign(S.hate,{date:v('hDate'),time:v('hTime'),where:v('hWhere')});
-  Object.assign(S.fantasy,{era:v('era')||'제국력',y:fy,m:fm,d:fd,time:v('fTime'),where:v('fWhere'),months,weekdays:wds});
-  resetPos();
-  $('#sd').close();commit()});
+// 백업 창: 저장된 캘린더 전체를 텍스트로 보여 주고, 붙여 넣은 백업으로 되살린다.
+// 지금 날짜·위치는 GitHub 최근기억에서, 판타지 달·요일은 저장본(없으면 기본값)에서 온다
+function openSet(){$('#bk').value=JSON.stringify(S);$('#bkm').textContent='';$('#sd').showModal()}
+$('#sdf').addEventListener('submit',e=>e.preventDefault());
 
 /* 이벤트 */
 function goTo(k){const P=V[V.world],p=k.split('-').map(Number);P.y=p[0];P.m=p[1];P.sel=k;V.mode='cal';render()}
@@ -395,7 +366,6 @@ document.addEventListener('click',async e=>{
   else if(t.id==='cancel')$('#ed').close();
   else if(t.id==='scancel')$('#sd').close();
   else if(t.id==='ghgo')syncGitHub(true);
-  else if(t.id==='memgo'){try{const tx=$('#mem').value,msg=tx.includes('[볼프하임 캘린더 업데이트]')?(p=>{if(!p.length)throw new Error('"범주: 플레이어 일정" 블록에 일정 줄이 없어요.');return applyPlan(p)})(parsePlan(tx)):applyBoard((o=>{if(G(o.w))o.w=G(V.world)?V.world:'modern';else o.w=isF(V.world)?V.world:'fantasy';return o})(parseBoard(tx)));$('#sd').close();setStatus(msg);commit();setStatus(msg)}catch(x){$('#memm').textContent=x.message||'읽지 못했어요.'}}
   else if(t.id==='del'){if(!delArm){delArm=true;t.textContent='한 번 더 누르면 삭제';return}
     const{w,k,id}=edCtx,arr=S.events[w][k]||[];S.events[w][k]=arr.filter(x=>x.id!==id);if(!S.events[w][k].length)delete S.events[w][k];$('#ed').close();commit()}
   else if(t.id==='copy'){try{await navigator.clipboard.writeText($('#bk').value);$('#bkm').textContent='복사했어요.'}catch(x){$('#bk').select();$('#bkm').textContent='자동 복사가 막혀 있어요. 선택된 텍스트를 직접 복사해 주세요.'}}
