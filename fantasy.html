@@ -46,8 +46,15 @@ h1{margin:10px 0 0;font:clamp(48px,10vw,76px)/1.05 var(--cls);font-weight:normal
 .name{margin:14px 0 0;font:34px/1.2 var(--cls);letter-spacing:.08em;color:var(--s1)}
 .sub{margin:4px 0 0;font-size:13px;letter-spacing:.14em;color:var(--s3)}
 .desc{max-width:420px;margin:10px auto 0;font-size:15px;color:var(--s2)}
-.mn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;margin:14px 0 0;padding:0;list-style:none}
+/* 메뉴: 한 줄에 4개까지. 4개마다 줄 끊는 빈 칸(.br)을 넣고, 줄 첫머리에는 ◆를 안 붙인다.
+   표지가 좁아 4개가 안 들어가면(폰) 2개마다 끊는다(.br2). 끊는 칸이 한 줄을 차지해 줄 사이가 gap 두 번이라 2px */
+section{container-type:inline-size}
+.mn{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 0;margin:14px 0 0;padding:0;list-style:none}
 .mn li+li::before{content:'◆';margin:0 12px;font-size:8px;vertical-align:3px;color:var(--s4)}
+.mn .br{flex-basis:100%;height:0}
+.mn .br::before,.mn .br4+li::before{content:none}
+.mn .br2{display:none}
+@container (max-width:340px){.mn .br2{display:block}.mn .br2+li::before{content:none}}
 .mn a{font-size:15px;letter-spacing:.08em;color:var(--s2);border-bottom:1px solid transparent}
 .mn a:hover,.mn a:focus-visible{color:var(--s1);border-bottom-color:var(--s3)}
 .st{margin:24px 0 0;font-size:14px;color:var(--s3)}
@@ -98,7 +105,7 @@ document.body.prepend(bar); bar.querySelector('.out').addEventListener('click', 
 const L = (window.PANS || []).filter(p => p.group === 'fantasy' && p.menu && p.menu.length);
 document.getElementById('pans').innerHTML = L.map((p, i) => `${i ? '<svg class="orn" viewBox="0 0 280 24" aria-hidden="true"><use href="#orn"/></svg>' : ''}
  <section aria-label="${esc(p.name)}"><h2 class="name"><a href="${esc(p.menu[0][0])}">${esc(p.name)}</a></h2><p class="sub">${esc(p.sub)}</p>${p.desc ? `<p class="desc">${esc(p.desc)}</p>` : ''}
- <ul class="mn">${p.menu.map(m => `<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></section>`).join('');
+ <ul class="mn">${p.menu.map((m, j) => `${j && j % 2 === 0 ? `<li class="br ${j % 4 ? 'br2' : 'br4'}" aria-hidden="true"></li>` : ''}<li><a href="${esc(m[0])}">${esc(m[2])}</a></li>`).join('')}</ul></section>`).join('');
 })();
 </script>
 </body>
