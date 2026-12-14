@@ -62,7 +62,7 @@
     const p = location.pathname, h = location.hash;
     if (p.endsWith('letters.html')) return 'letter';
     if (p.endsWith('ending.html')) return 'end';
-    if (p.endsWith('hearth.html')) return ({ '#meals': 'meal', '#clues': 'clue', '#firsts': 'first' })[h] || 'disp';
+    if (p.endsWith('hearth.html')) return ({ '#clues': 'clue', '#firsts': 'first' })[h] || 'disp';
     if (p.endsWith('heart.html')) return h === '#album' ? 'album' : /^#log/.test(h) ? 'log' : 'love';
     if (p.endsWith('news.html')) return 'news';
     if (p.endsWith('whispers.html')) return 'whisper';
