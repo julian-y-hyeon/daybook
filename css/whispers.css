@@ -1,5 +1,5 @@
 /* 수군거림: 이름 아래 말풍선이 이어지는 단체 대화방. 날짜 목록 · 표지 · 탭 세 칸은 css/letters.css와 css/fantasy.css를 같이 쓴다.
-   볼프하임 방은 은빛, 아르데인 제국 방은 말풍선 테를 점선으로 둔다(바깥에서 건너온 소문). */
+   방에 far가 있으면(제국 소문) 말풍선 테를 점선으로 둔다(바깥에서 건너온 소문). */
 :is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper.whis{padding:clamp(40px,5vw,60px) clamp(22px,4vw,48px);font:16px/1.6 var(--ser)}
 .whis p{margin:0}
 .room+.room{margin-top:44px}

@@ -1,4 +1,5 @@
 // 수군거림: 익명의 사람들이 주고받는 단체 대화방. wolfheim 저장소 studio/daybook/판/whispers.json에서(판은 주소의 ?p=) Edge Function으로 읽는다.
+// 이름은 방의 who + 말의 n(예: '볼프하임공민' + '019', '' + '하인023'). 둥근 칸에는 n의 숫자만.
 // 날(days)은 최신이 위. 한 날 안에 대화방(talks)이 여럿이면 위에서 아래로 놓는다. 같은 사람이 잇달아 말하면 이름은 한 번만 쓴다.
 (async () => {
 const $ = s => document.querySelector(s);
@@ -40,7 +41,7 @@ function room(t, day) {
     const first = !prev || prev.n !== x.n;
     const last = !next || next.n !== x.n || next.tm !== x.tm;
     const tail = !next || next.n !== x.n;
-    if (first) out += `<li class="msg${t.room === 'empire' ? ' far' : ''}"><span class="av" aria-hidden="true">${esc(x.n)}</span><div class="col"><p class="nm">${esc(R.who + x.n)}</p>`;
+    if (first) out += `<li class="msg${R.far ? ' far' : ''}"><span class="av" aria-hidden="true">${esc(String(x.n).replace(/\D/g, '') || '·')}</span><div class="col"><p class="nm">${esc(R.who + x.n)}</p>`;
     out += `<div class="row${first ? ' first' : ''}"><p class="bb">${esc(x.t)}</p>${last ? `<time>${esc(x.tm)}</time>` : ''}</div>`;
     if (tail) out += '</div></li>';
     prev = x;
