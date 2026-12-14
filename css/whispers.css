@@ -1,0 +1,24 @@
+/* 수군거림: 이름 아래 말풍선이 이어지는 단체 대화방. 날짜 목록 · 표지 · 탭 세 칸은 css/letters.css와 css/fantasy.css를 같이 쓴다.
+   볼프하임 방은 은빛, 아르데인 제국 방은 말풍선 테를 점선으로 둔다(바깥에서 건너온 소문). */
+:is([data-pan="fantasy"],[data-pan="julian"]) .cols .paper.whis{padding:clamp(40px,5vw,60px) clamp(22px,4vw,48px);font:16px/1.6 var(--ser)}
+.whis p{margin:0}
+.room+.room{margin-top:44px}
+.rh{display:flex;align-items:baseline;justify-content:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.rh b{font:600 19px var(--head);letter-spacing:.04em;color:var(--hi)}
+.rh small{font-size:13px;color:var(--mute)}
+.dv{display:flex;align-items:center;gap:12px;margin:18px 0 6px !important;font-size:13px;color:var(--mute);letter-spacing:.04em}
+.dv::before,.dv::after{content:'';flex:1;border-top:1px dotted var(--line2)}
+.chat{list-style:none;margin:0;padding:0}
+.msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;margin-top:16px}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--line2);box-shadow:inset 0 0 0 3px var(--soft),inset 0 0 0 4px var(--line);font:600 11px var(--head);letter-spacing:.02em;color:var(--memo)}
+.col{min-width:0}
+.nm{font-size:13px !important;color:var(--mute);margin-bottom:4px !important;letter-spacing:.02em}
+.row{display:flex;align-items:flex-end;gap:8px;margin-top:4px}
+.row.first{margin-top:0}
+.bb{max-width:min(440px,84%);padding:9px 13px;background:var(--card);border:1px solid var(--line2);border-radius:2px 12px 12px 12px;color:var(--hi);font-size:16px;line-height:1.6;word-break:keep-all}
+.row:not(.first) .bb{border-radius:12px}
+.row time{flex:none;font-size:11px;color:var(--mute);padding-bottom:2px}
+.far .av{border-style:dashed;color:var(--warn)}
+.far .bb{border-style:dashed;background:transparent}
+.whis .base{margin-top:16px;max-width:none}
+@media(max-width:800px){ .bb{max-width:88%;font-size:15px} .msg{grid-template-columns:32px minmax(0,1fr);gap:8px} .av{width:32px;height:32px;font-size:10px} }
