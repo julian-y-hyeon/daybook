@@ -49,7 +49,7 @@
   const PANS = window.PANS || [];
   const panOf = id => PANS.find(x => x.id === id);
   // 지금 판: 캘린더는 주소 끝 #판, 나머지는 ?p=판. 없으면 그 화면의 옛 기본 판.
-  const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern', 'heart.html': 'campus', 'hearth.html': 'julian' };
+  const DEF = { 'letters.html': 'fantasy', 'phone.html': 'modern', 'news.html': 'modern', 'heart.html': 'campus', 'hearth.html': 'julian', 'whispers.html': 'julian' };
   function pan() {
     const file = location.pathname.split('/').pop() || '';
     if (file === 'calendar.html') { const h = location.hash.slice(1), c = PANS.filter(x => x.menu.some(m => m[1] === 'cal')); return c.some(x => x.id === h) ? h : (c[0] || {}).id; }
@@ -65,6 +65,7 @@
     if (p.endsWith('hearth.html')) return ({ '#meals': 'meal', '#clues': 'clue', '#firsts': 'first' })[h] || 'disp';
     if (p.endsWith('heart.html')) return h === '#album' ? 'album' : /^#log/.test(h) ? 'log' : 'love';
     if (p.endsWith('news.html')) return 'news';
+    if (p.endsWith('whispers.html')) return 'whisper';
     if (p.endsWith('phone.html')) return /^#(calls|call-|rec-)/.test(h) ? 'call' : 'msg';
     return 'cal';
   }
@@ -82,7 +83,7 @@
       bar.querySelector('.out').addEventListener('click', logout);
       if (tabs) tabs.innerHTML = P.menu.map(([href, k, name]) => `<a href="${esc(href)}"${k === page ? ' aria-current="page"' : ''}>${esc(name)}</a>`).join('');
     };
-    // Fantasy 갈래 판: 그 판 메뉴를 표지 옆 색인 탭으로도 그린다. 일지·편지·소식지·캘린더 순으로 붙일 곳을 찾는다
+    // Fantasy 갈래 판: 그 판 메뉴를 표지 옆 색인 탭으로도 그린다. 일지·편지·수군거림·캘린더 순으로 붙일 곳을 찾는다
     let tabs = null;
     const host = (panOf(pan()) || {}).group === 'fantasy' && (document.querySelector('.book') || document.querySelector('.cols') || document.querySelector('body>.wrap') || document.querySelector('.calbook'));
     if (host) { document.documentElement.classList.add('has-tabs'); tabs = document.createElement('nav'); tabs.className = 'tabs'; tabs.setAttribute('aria-label', '일지 칸'); host.prepend(tabs); }
