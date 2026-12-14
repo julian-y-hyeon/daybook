@@ -149,3 +149,16 @@ h3.gh{margin:0;display:flex;align-items:center}
   :root .dots{display:none}
   :root .mo{top:3px;right:2px;font-size:9px}
 }
+/* 약속 투두: 최근기억·장기기억의 약속을 읽어 보여 주기만 한다(누르는 체크 없음) */
+.rt h4 small{font:400 13px var(--sans);color:var(--mute);margin-left:6px}
+.tdl{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.tdl.fin{margin-top:10px}
+.td{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:start}
+.td .bx{width:16px;height:16px;margin-top:2px;border:1.5px solid var(--mem);border-radius:4px;font-size:12px;line-height:13px;text-align:center;color:var(--mute)}
+.td b{font-weight:600;overflow-wrap:anywhere}
+.td small{display:block;color:var(--mute);font-size:13px}
+.td.kept b,.td.broken b{text-decoration:line-through;opacity:.65}
+.td.kept .bx,.td.broken .bx{border-color:var(--mute)}
+.td.broken .bx{color:var(--acc)}
+.tdl .empty{color:var(--mute)}
+.todo .hint{margin:8px 0 0}

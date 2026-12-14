@@ -215,8 +215,31 @@ function applyPlan(plan,all){
   return `플레이어 일정 ${plan.length}개를 반영했어요.`;
 }
 
+/* 약속 투두: 최근기억의 "약속 P번호:" 줄과 장기기억 "### 약속" 칸의 줄이 할 일, "약속 지킴/어김: P번호" 줄이 끝난 일이다.
+   화면에서 체크하지 않는다. !기억이 지킴·어김을 적으면 다음 불러오기 때 저절로 끝난 일로 옮겨진다.
+   같은 번호는 최근기억 것을 쓴다(장기기억보다 최근기억이 맞다). 언약·다짐은 한 번의 일이 아니라 넣지 않는다 */
+const pnum=c=>{const r=c.match(/P(\d+)([a-z]?)/);return r?+r[1]*30+(r[2]?r[2].charCodeAt(0)-96:0):0};
+function promiseLines(txt,ltm){
+  const out=[];let src=txt||'';
+  if(ltm){const i=src.search(/^###\s*약속/m);if(i<0)return out;src=src.slice(i).split('\n').slice(1);const j=src.findIndex(l=>/^#{2,3}\s/.test(l));src=(j<0?src:src.slice(0,j)).join('\n')}
+  const re=ltm?/^-\s*(?:약속\s+)?(P\d+[a-z]?)\s*[:：]\s*(.+)$/gm:/^-\s*약속\s+(P\d+[a-z]?)\s*[:：]\s*(.+)$/gm;let r;
+  while(r=re.exec(src)){let text=r[2].trim(),meta='';const m=text.match(/\s*\(([^()]*)\)\s*$/);
+    if(m){text=text.slice(0,m.index).trim();meta=m[1].split(/\s*,\s*/).filter(x=>x&&!/^[\d\/·]+$/.test(x)&&!/^S\d/.test(x)).join(', ')}
+    out.push({code:r[1],text,when:meta})}
+  return out;
+}
+function parseTodo(board,ltm){
+  const all=(board||'')+'\n'+(ltm||''),fin={};let r;
+  const re=/^-\s*약속\s*(지킴|어김)\s*[:：]\s*([^—–]+?)\s*(?:[—–]\s*(.*))?$/gm;
+  while(r=re.exec(all)){const how=(r[3]||'').replace(/\s*\([^()]*\)\s*$/,'').trim();for(const c of r[2].match(/P\d+[a-z]?/g)||[])if(!fin[c])fin[c]={st:r[1]==='지킴'?'kept':'broken',how}}
+  const seen=new Map();
+  for(const p of [...promiseLines(board,false),...promiseLines(ltm,true)])if(!seen.has(p.code))seen.set(p.code,p);
+  for(const c of Object.keys(fin))if(!seen.has(c))seen.set(c,{code:c,text:fin[c].how||c,when:''});
+  return[...seen.values()].map(p=>fin[p.code]?{...p,st:fin[p.code].st,how:fin[p.code].how}:{...p,st:'open'}).sort((a,b)=>(a.st==='open'?0:1)-(b.st==='open'?0:1)||pnum(a.code)-pnum(b.code));
+}
+
 /* GitHub 커넥터로 최근기억 직접 읽기 (읽기만 함) */
-const GH={files:[['fantasy','reiner-fantasy/memory/레이너_최근기억.md','board'],['fantasy','reiner-fantasy/memory/레이너_고정기억.md','sun'],['julian','julian-fantasy/memory/율리안_최근기억.md','board'],['all','studio/daybook/calendar.md','plan']]};
+const GH={files:[['fantasy','reiner-fantasy/memory/레이너_최근기억.md','board'],['fantasy','reiner-fantasy/memory/레이너_고정기억.md','sun'],['fantasy','reiner-fantasy/memory/레이너_장기기억.md','ltm'],['julian','julian-fantasy/memory/율리안_최근기억.md','board'],['julian','julian-fantasy/memory/율리안_장기기억.md','ltm'],['all','studio/daybook/calendar.md','plan']]};
 let ghMsg='GitHub 최근기억 확인 중…',ghBusy=false,ghRetry=false;
 const setGh=(m,retry)=>{ghMsg=m;ghRetry=!!retry;const e=$('#gh');if(e)e.innerHTML=ghHTML()};
 const goneN=()=>CALW.reduce((n,w)=>n+Object.values(S.events[w]).flat().filter(e=>e.cat!=='ltm'&&isGone(e)).length,0);
@@ -226,10 +249,12 @@ async function syncGitHub(byUser){
   const files=GH.files.filter(f=>f[0]==='all'||CALW.includes(f[0]));let res;
   try{res=await DB.readRepo(files.map(f=>f[1]))}
   catch(e){ghBusy=false;setGh('GitHub에서 읽지 못했어요: '+(e.message||e),true);return}
-  const got=[],errs=[];let changed=false;
+  const got=[],errs=[],TX={};let changed=false;
   for(const[w,path,kind]of files){
     const wn=w==='all'?'플레이어 일정':WN(w);
     const tx=res.files&&res.files[path];
+    if(kind==='ltm'){(TX[w]||(TX[w]={})).ltm=typeof tx==='string'?tx:null;continue}
+    if(kind==='board'&&typeof tx==='string')(TX[w]||(TX[w]={})).board=tx;
     if(typeof tx!=='string'){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+((res.errors&&res.errors[path])||'파일이 없어요'));continue}
     try{
       if(kind==='plan'){const h=parseHol(tx);if(JSON.stringify(h)!==JSON.stringify(S.hol||[])){S.hol=h;changed=true;got.push('기념일 새로 반영')}if(tx!==S.planSrc){applyPlan(parsePlan(tx),true);S.planSrc=tx;changed=true;got.push('플레이어 일정 새로 반영')}continue}
@@ -238,6 +263,10 @@ async function syncGitHub(byUser){
       if(S[w].sig!==o.sig){applyBoard(o,true);changed=true;got.push(wn+' 새로 반영')}else got.push(wn+' 그대로')}
     catch(x){errs.push(wn+(kind==='sun'?' 고정기억':'')+': '+x.message)}
   }
+  // 약속 투두: 최근기억을 읽은 판만 고친다. 장기기억을 못 읽으면 최근기억 약속만 보이고, 그 사실을 noLtm으로 남긴다
+  for(const[w,T]of Object.entries(TX)){if(typeof T.board!=='string')continue;
+    const td=parseTodo(T.board,T.ltm),noLtm=T.ltm==null;
+    if(JSON.stringify(td)!==JSON.stringify(S[w].todo||[])||!!S[w].todoNoLtm!==noLtm){S[w].todo=td;S[w].todoNoLtm=noLtm;changed=true}}
   ghBusy=false;
   const t=new Date(),hm=pad(t.getHours())+':'+pad(t.getMinutes());
   if(errs.length)setGh([...new Set(errs)].join(' / ')+(got.length?' · '+got.join(', '):''),true);
@@ -269,11 +298,18 @@ function drawCal(){
   const el=$('#cal');el.style.setProperty('--cols',cols);
   el.innerHTML=`${head.length?`<div class="wd">${head.map(h=>`<span>${esc(h)}</span>`).join('')}</div>`:''}<div class="grid">${cells.map(cell).join('')}</div><p class="legend"><span><i class="lg m"></i>최근기억</span><span><i class="lg c"></i>예정</span><span><i class="lg f">✓</i>완료</span><span><i class="lg g"></i>목록에서 빠짐</span>${(S.hol||[]).some(h=>h.w===w)?'<span><i class="lg h"></i>기념일</span>':''}</p>`;
 }
+function todoHTML(X){
+  const L=X.todo||[];if(!L.length&&!X.todoNoLtm)return '';
+  const open=L.filter(p=>p.st==='open'),fin=L.filter(p=>p.st!=='open');
+  const li=p=>`<li class="td ${p.st}"><span class="bx" aria-hidden="true">${p.st==='kept'?'✓':p.st==='broken'?'✕':''}</span><span><b>${esc(p.text)}</b><small>${[p.when,p.st==='kept'?'지킴':p.st==='broken'?'어김':'',p.st!=='open'&&p.how&&p.how!==p.text?p.how:''].filter(Boolean).map(esc).join(' · ')}</small></span></li>`;
+  return `<div class="rt todo"><h4>약속 <small>남은 ${open.length}개</small></h4><ul class="tdl" aria-label="남은 약속">${open.map(li).join('')||'<li class="empty">남은 약속이 없어요.</li>'}</ul>${fin.length?`<ul class="tdl fin" aria-label="끝난 약속">${fin.map(li).join('')}</ul>`:''}${X.todoNoLtm?'<p class="hint">장기기억을 읽지 못해 최근기억에 있는 약속만 보여요.</p>':''}</div>`;
+}
 function drawSide(){
   const w=V.world,X=S[w],k=V[w].sel,E=evs(w,k),isNow=k===todayKey(w);
   $('#side').innerHTML=`<h3>${esc(label(w,k))}</h3>${holOf(w,k).map(h=>`<p class="holn">${esc(h.title)}${h.note?`<small>${esc(h.note)}</small>`:''}</p>`).join('')}${moonOf(w,k)?`<p class="sun">${esc(moonTxt(moonOf(w,k)))}</p>`:''}${sunOf(w,k)?`<p class="sun">${esc(sunTxt(w,k))}</p>`:''}<p class="corr">${isNow?`지금 이야기 날짜${X.time?' · '+esc(X.time):''}${X.where?'<br>'+esc(X.where):''}`:sortVal(w,k)<sortVal(w,todayKey(w))?'지나간 날':'다가올 날'}</p>
   <ul class="evl">${E.length?E.map(e=>`<li>${evRow(w,k,e)}</li>`).join(''):'<li class="empty">이 날은 아직 일정이 없어요.</li>'}</ul><button class="btn pri" id="add">+ 일정 추가</button>
   ${(U=>U.length?`<div class="rt"><h4>날짜 미정</h4>${U.map(e=>evRow(w,'미정',e)).join('')}</div>`:'')(evs(w,'미정'))}
+  ${todoHTML(X)}
   ${X.routines&&X.routines.length?`<div class="rt"><h4>매일</h4><ul>${X.routines.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}`;
 }
 function listItems(){
